@@ -48,9 +48,9 @@ const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
 
 // Create axios instance with token auth
+// baseURL is empty since API already contains '/api'
 const createAuthAxios = (token) => {
   const instance = axios.create({
-    baseURL: API,
     headers: {
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
