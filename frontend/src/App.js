@@ -191,26 +191,35 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
 const Dashboard = ({ api }) => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (api) {
+    // Only fetch if api is a valid axios instance
+    if (api && typeof api.get === 'function') {
       fetchStats();
     }
   }, [api]);
 
   const fetchStats = async () => {
     try {
-      console.log('Fetching stats from:', `${API}/dashboard/stats`);
+      setLoading(true);
+      setError(null);
+      console.log('Fetching stats with api:', typeof api.get);
       const response = await api.get(`${API}/dashboard/stats`);
       console.log('Stats response:', response.data);
       setStats(response.data);
-    } catch (error) {
-      console.error('Error fetching stats:', error);
+    } catch (err) {
+      console.error('Error fetching stats:', err);
+      setError('Error al cargar estadísticas');
       toast.error("Error al cargar estadísticas");
     } finally {
       setLoading(false);
     }
   };
+
+  if (!api || typeof api.get !== 'function') {
+    return <div className="flex items-center justify-center h-64">Inicializando...</div>;
+  }
 
   if (loading) {
     return <div className="flex items-center justify-center h-64">Cargando...</div>;
