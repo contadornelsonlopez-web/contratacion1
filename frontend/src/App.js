@@ -80,7 +80,7 @@ const LoginPage = ({ onLogin }) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axios.post(`${API}/auth/login`, { username, password });
+      const response = await axios.post(`${API_BASE}/auth/login`, { username, password });
       if (response.data.message === "Login exitoso") {
         onLogin(response.data.token);
         toast.success("Bienvenido al Sistema de Contratación Pública");
