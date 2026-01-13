@@ -29,23 +29,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 
-// Force HTTPS for backend URL - using window.location.origin for relative API calls
-const getApiUrl = () => {
-  // In production, use the same origin as the page
-  if (window.location.protocol === 'https:') {
-    return `${window.location.origin}/api`;
-  }
-  // Fallback to env variable
-  const rawBackendUrl = process.env.REACT_APP_BACKEND_URL || '';
-  const BACKEND_URL = rawBackendUrl.startsWith('http://') 
-    ? rawBackendUrl.replace('http://', 'https://') 
-    : rawBackendUrl;
-  return `${BACKEND_URL}/api`;
-};
+// Use relative URLs for API calls (works when frontend and backend share same domain)
+// This avoids Mixed Content issues in the Emergent preview environment
+const API = '/api';
 
-const API = getApiUrl();
-
-console.log('API URL:', API); // Debug log
+console.log('Using relative API URL:', API);
 
 // Auth Context
 const AuthContext = createContext(null);
