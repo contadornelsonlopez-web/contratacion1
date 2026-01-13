@@ -192,7 +192,7 @@ const Dashboard = ({ api }) => {
 
   const fetchStats = async () => {
     try {
-      const response = await api.get("/dashboard/stats");
+      const response = await api.get(`${API}/dashboard/stats`);
       setStats(response.data);
     } catch (error) {
       toast.error("Error al cargar estadísticas");
@@ -274,7 +274,7 @@ const VigenciasModule = ({ api }) => {
 
   const fetchVigencias = async () => {
     try {
-      const response = await api.get("/vigencias");
+      const response = await api.get(`${API}/vigencias`);
       setVigencias(response.data);
     } catch (error) {
       toast.error("Error al cargar vigencias");
@@ -285,7 +285,7 @@ const VigenciasModule = ({ api }) => {
 
   const handleInicializar = async () => {
     try {
-      const response = await api.post("/vigencias/inicializar");
+      const response = await api.post(`${API}/vigencias/inicializar`);
       toast.success(response.data.message);
       fetchVigencias();
     } catch (error) {
@@ -309,7 +309,7 @@ const VigenciasModule = ({ api }) => {
   const handleDelete = async (id) => {
     if (window.confirm("¿Está seguro de eliminar esta vigencia?")) {
       try {
-        await api.delete(`/vigencias/${id}`);
+        await api.delete(`${API}/vigencias/${id}`);
         toast.success("Vigencia eliminada exitosamente");
         fetchVigencias();
       } catch (error) {
@@ -458,7 +458,7 @@ const PersonasNaturalesSection = ({ api }) => {
 
   const fetchPersonas = async () => {
     try {
-      const response = await api.get("/personas-naturales");
+      const response = await api.get(`${API}/personas-naturales`);
       setPersonas(response.data);
     } catch (error) {
       toast.error("Error al cargar personas naturales");
@@ -501,7 +501,7 @@ const PersonasNaturalesSection = ({ api }) => {
   const handleDelete = async (id) => {
     if (window.confirm("¿Está seguro de eliminar esta persona?")) {
       try {
-        await api.delete(`/personas-naturales/${id}`);
+        await api.delete(`${API}/personas-naturales/${id}`);
         toast.success("Persona eliminada exitosamente");
         fetchPersonas();
       } catch (error) {
@@ -698,7 +698,7 @@ const PersonasJuridicasSection = ({ api }) => {
 
   const fetchPersonas = async () => {
     try {
-      const response = await api.get("/personas-juridicas");
+      const response = await api.get(`${API}/personas-juridicas`);
       setPersonas(response.data);
     } catch (error) {
       toast.error("Error al cargar personas jurídicas");
@@ -742,7 +742,7 @@ const PersonasJuridicasSection = ({ api }) => {
   const handleDelete = async (id) => {
     if (window.confirm("¿Está seguro de eliminar esta empresa?")) {
       try {
-        await api.delete(`/personas-juridicas/${id}`);
+        await api.delete(`${API}/personas-juridicas/${id}`);
         toast.success("Empresa eliminada exitosamente");
         fetchPersonas();
       } catch (error) {
@@ -960,7 +960,7 @@ const EntidadesModule = ({ api }) => {
 
   const fetchEntidades = async () => {
     try {
-      const response = await api.get("/entidades");
+      const response = await api.get(`${API}/entidades`);
       setEntidades(response.data);
     } catch (error) {
       toast.error("Error al cargar entidades");
@@ -1022,7 +1022,7 @@ const EntidadesModule = ({ api }) => {
   const handleDelete = async (id) => {
     if (window.confirm("¿Está seguro de eliminar esta entidad?")) {
       try {
-        await api.delete(`/entidades/${id}`);
+        await api.delete(`${API}/entidades/${id}`);
         toast.success("Entidad eliminada exitosamente");
         fetchEntidades();
       } catch (error) {
