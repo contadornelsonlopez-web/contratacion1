@@ -219,7 +219,7 @@ async def verify_auth(token: str = Depends(verify_token)):
 # ==================== VIGENCIAS ENDPOINTS ====================
 
 @api_router.post("/vigencias", response_model=Vigencia)
-async def create_vigencia(vigencia_data: VigenciaCreate, username: str = Depends(verify_credentials)):
+async def create_vigencia(vigencia_data: VigenciaCreate, token: str = Depends(verify_token)):
     # Check if year already exists
     existing = await db.vigencias.find_one({"anio": vigencia_data.anio})
     if existing:
@@ -232,21 +232,21 @@ async def create_vigencia(vigencia_data: VigenciaCreate, username: str = Depends
     return vigencia
 
 @api_router.get("/vigencias", response_model=List[Vigencia])
-async def get_vigencias(username: str = Depends(verify_credentials)):
+async def get_vigencias(token: str = Depends(verify_token)):
     vigencias = await db.vigencias.find({}, {"_id": 0}).sort("anio", 1).to_list(1000)
     for v in vigencias:
         serialize_doc(v)
     return vigencias
 
 @api_router.delete("/vigencias/{vigencia_id}")
-async def delete_vigencia(vigencia_id: str, username: str = Depends(verify_credentials)):
+async def delete_vigencia(vigencia_id: str, token: str = Depends(verify_token)):
     result = await db.vigencias.delete_one({"id": vigencia_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Vigencia no encontrada")
     return {"message": "Vigencia eliminada exitosamente"}
 
 @api_router.post("/vigencias/inicializar")
-async def inicializar_vigencias(username: str = Depends(verify_credentials)):
+async def inicializar_vigencias(token: str = Depends(verify_token)):
     """Crear vigencias del 2020 al 2050"""
     created = 0
     for anio in range(2020, 2051):
@@ -262,7 +262,7 @@ async def inicializar_vigencias(username: str = Depends(verify_credentials)):
 # ==================== PERSONAS NATURALES ENDPOINTS ====================
 
 @api_router.post("/personas-naturales", response_model=PersonaNatural)
-async def create_persona_natural(persona_data: PersonaNaturalCreate, username: str = Depends(verify_credentials)):
+async def create_persona_natural(persona_data: PersonaNaturalCreate, token: str = Depends(verify_token)):
     # Check if cedula already exists
     existing = await db.personas_naturales.find_one({"cedula": persona_data.cedula})
     if existing:
@@ -276,21 +276,21 @@ async def create_persona_natural(persona_data: PersonaNaturalCreate, username: s
     return persona
 
 @api_router.get("/personas-naturales", response_model=List[PersonaNatural])
-async def get_personas_naturales(username: str = Depends(verify_credentials)):
+async def get_personas_naturales(token: str = Depends(verify_token)):
     personas = await db.personas_naturales.find({}, {"_id": 0}).to_list(1000)
     for p in personas:
         serialize_doc(p)
     return personas
 
 @api_router.get("/personas-naturales/{persona_id}", response_model=PersonaNatural)
-async def get_persona_natural(persona_id: str, username: str = Depends(verify_credentials)):
+async def get_persona_natural(persona_id: str, token: str = Depends(verify_token)):
     persona = await db.personas_naturales.find_one({"id": persona_id}, {"_id": 0})
     if not persona:
         raise HTTPException(status_code=404, detail="Persona no encontrada")
     return serialize_doc(persona)
 
 @api_router.put("/personas-naturales/{persona_id}", response_model=PersonaNatural)
-async def update_persona_natural(persona_id: str, persona_data: PersonaNaturalUpdate, username: str = Depends(verify_credentials)):
+async def update_persona_natural(persona_id: str, persona_data: PersonaNaturalUpdate, token: str = Depends(verify_token)):
     update_data = {k: v for k, v in persona_data.model_dump().items() if v is not None}
     update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
     
@@ -305,7 +305,7 @@ async def update_persona_natural(persona_id: str, persona_data: PersonaNaturalUp
     return serialize_doc(persona)
 
 @api_router.delete("/personas-naturales/{persona_id}")
-async def delete_persona_natural(persona_id: str, username: str = Depends(verify_credentials)):
+async def delete_persona_natural(persona_id: str, token: str = Depends(verify_token)):
     result = await db.personas_naturales.delete_one({"id": persona_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Persona no encontrada")
@@ -314,7 +314,7 @@ async def delete_persona_natural(persona_id: str, username: str = Depends(verify
 # ==================== PERSONAS JURÍDICAS ENDPOINTS ====================
 
 @api_router.post("/personas-juridicas", response_model=PersonaJuridica)
-async def create_persona_juridica(persona_data: PersonaJuridicaCreate, username: str = Depends(verify_credentials)):
+async def create_persona_juridica(persona_data: PersonaJuridicaCreate, token: str = Depends(verify_token)):
     # Check if identificacion already exists
     existing = await db.personas_juridicas.find_one({"identificacion": persona_data.identificacion})
     if existing:
@@ -328,21 +328,21 @@ async def create_persona_juridica(persona_data: PersonaJuridicaCreate, username:
     return persona
 
 @api_router.get("/personas-juridicas", response_model=List[PersonaJuridica])
-async def get_personas_juridicas(username: str = Depends(verify_credentials)):
+async def get_personas_juridicas(token: str = Depends(verify_token)):
     personas = await db.personas_juridicas.find({}, {"_id": 0}).to_list(1000)
     for p in personas:
         serialize_doc(p)
     return personas
 
 @api_router.get("/personas-juridicas/{persona_id}", response_model=PersonaJuridica)
-async def get_persona_juridica(persona_id: str, username: str = Depends(verify_credentials)):
+async def get_persona_juridica(persona_id: str, token: str = Depends(verify_token)):
     persona = await db.personas_juridicas.find_one({"id": persona_id}, {"_id": 0})
     if not persona:
         raise HTTPException(status_code=404, detail="Persona jurídica no encontrada")
     return serialize_doc(persona)
 
 @api_router.put("/personas-juridicas/{persona_id}", response_model=PersonaJuridica)
-async def update_persona_juridica(persona_id: str, persona_data: PersonaJuridicaUpdate, username: str = Depends(verify_credentials)):
+async def update_persona_juridica(persona_id: str, persona_data: PersonaJuridicaUpdate, token: str = Depends(verify_token)):
     update_data = {k: v for k, v in persona_data.model_dump().items() if v is not None}
     update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
     
@@ -357,7 +357,7 @@ async def update_persona_juridica(persona_id: str, persona_data: PersonaJuridica
     return serialize_doc(persona)
 
 @api_router.delete("/personas-juridicas/{persona_id}")
-async def delete_persona_juridica(persona_id: str, username: str = Depends(verify_credentials)):
+async def delete_persona_juridica(persona_id: str, token: str = Depends(verify_token)):
     result = await db.personas_juridicas.delete_one({"id": persona_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Persona jurídica no encontrada")
@@ -366,7 +366,7 @@ async def delete_persona_juridica(persona_id: str, username: str = Depends(verif
 # ==================== ENTIDADES ENDPOINTS ====================
 
 @api_router.post("/entidades", response_model=Entidad)
-async def create_entidad(entidad_data: EntidadCreate, username: str = Depends(verify_credentials)):
+async def create_entidad(entidad_data: EntidadCreate, token: str = Depends(verify_token)):
     # Check if NIT already exists
     existing = await db.entidades.find_one({"nit": entidad_data.nit})
     if existing:
@@ -380,21 +380,21 @@ async def create_entidad(entidad_data: EntidadCreate, username: str = Depends(ve
     return entidad
 
 @api_router.get("/entidades", response_model=List[Entidad])
-async def get_entidades(username: str = Depends(verify_credentials)):
+async def get_entidades(token: str = Depends(verify_token)):
     entidades = await db.entidades.find({}, {"_id": 0}).to_list(1000)
     for e in entidades:
         serialize_doc(e)
     return entidades
 
 @api_router.get("/entidades/{entidad_id}", response_model=Entidad)
-async def get_entidad(entidad_id: str, username: str = Depends(verify_credentials)):
+async def get_entidad(entidad_id: str, token: str = Depends(verify_token)):
     entidad = await db.entidades.find_one({"id": entidad_id}, {"_id": 0})
     if not entidad:
         raise HTTPException(status_code=404, detail="Entidad no encontrada")
     return serialize_doc(entidad)
 
 @api_router.put("/entidades/{entidad_id}", response_model=Entidad)
-async def update_entidad(entidad_id: str, entidad_data: EntidadUpdate, username: str = Depends(verify_credentials)):
+async def update_entidad(entidad_id: str, entidad_data: EntidadUpdate, token: str = Depends(verify_token)):
     update_data = {k: v for k, v in entidad_data.model_dump().items() if v is not None}
     update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
     
@@ -409,7 +409,7 @@ async def update_entidad(entidad_id: str, entidad_data: EntidadUpdate, username:
     return serialize_doc(entidad)
 
 @api_router.delete("/entidades/{entidad_id}")
-async def delete_entidad(entidad_id: str, username: str = Depends(verify_credentials)):
+async def delete_entidad(entidad_id: str, token: str = Depends(verify_token)):
     result = await db.entidades.delete_one({"id": entidad_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Entidad no encontrada")
@@ -418,7 +418,7 @@ async def delete_entidad(entidad_id: str, username: str = Depends(verify_credent
 # ==================== DASHBOARD STATS ====================
 
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(username: str = Depends(verify_credentials)):
+async def get_dashboard_stats(token: str = Depends(verify_token)):
     vigencias_count = await db.vigencias.count_documents({})
     personas_naturales_count = await db.personas_naturales.count_documents({})
     personas_juridicas_count = await db.personas_juridicas.count_documents({})
