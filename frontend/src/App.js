@@ -296,7 +296,7 @@ const VigenciasModule = ({ api }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post("/vigencias", { anio: parseInt(anio), descripcion: `Vigencia fiscal ${anio}` });
+      await api.post(`${API}/vigencias`, { anio: parseInt(anio), descripcion: `Vigencia fiscal ${anio}` });
       toast.success("Vigencia creada exitosamente");
       setDialogOpen(false);
       setAnio("");
@@ -471,10 +471,10 @@ const PersonasNaturalesSection = ({ api }) => {
     e.preventDefault();
     try {
       if (editingPersona) {
-        await api.put(`/personas-naturales/${editingPersona.id}`, formData);
+        await api.put(`${API}/personas-naturales/${editingPersona.id}`, formData);
         toast.success("Persona actualizada exitosamente");
       } else {
-        await api.post("/personas-naturales", formData);
+        await api.post(`${API}/personas-naturales`, formData);
         toast.success("Persona creada exitosamente");
       }
       setDialogOpen(false);
@@ -711,10 +711,10 @@ const PersonasJuridicasSection = ({ api }) => {
     e.preventDefault();
     try {
       if (editingPersona) {
-        await api.put(`/personas-juridicas/${editingPersona.id}`, formData);
+        await api.put(`${API}/personas-juridicas/${editingPersona.id}`, formData);
         toast.success("Empresa actualizada exitosamente");
       } else {
-        await api.post("/personas-juridicas", formData);
+        await api.post(`${API}/personas-juridicas`, formData);
         toast.success("Empresa creada exitosamente");
       }
       setDialogOpen(false);
@@ -988,10 +988,10 @@ const EntidadesModule = ({ api }) => {
     e.preventDefault();
     try {
       if (editingEntidad) {
-        await api.put(`/entidades/${editingEntidad.id}`, formData);
+        await api.put(`${API}/entidades/${editingEntidad.id}`, formData);
         toast.success("Entidad actualizada exitosamente");
       } else {
-        await api.post("/entidades", formData);
+        await api.post(`${API}/entidades`, formData);
         toast.success("Entidad creada exitosamente");
       }
       setDialogOpen(false);
