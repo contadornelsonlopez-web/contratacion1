@@ -31,38 +31,43 @@ import { Separator } from "@/components/ui/separator";
 
 // Use relative URLs for API calls (works when frontend and backend share same domain)
 // This avoids Mixed Content issues in the Emergent preview environment
-const API = '/api';
+const API_BASE = '/api';
 
-// Add request interceptor to debug requests
-axios.interceptors.request.use((config) => {
-  console.log('Axios request to:', config.url);
-  return config;
-}, (error) => {
-  return Promise.reject(error);
-});
-
-console.log('API configured with relative URL:', API);
+console.log('API Base URL:', API_BASE);
 
 // Auth Context
 const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
 
-// Create axios instance with token auth
-const createAuthAxios = (token) => {
-  const instance = axios.create({
-    headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
+// Create authenticated API functions
+const createApi = (token) => {
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  };
+  
+  return {
+    get: async (endpoint) => {
+      const url = `${API_BASE}${endpoint}`;
+      console.log('GET request to:', url);
+      return axios.get(url, { headers });
+    },
+    post: async (endpoint, data) => {
+      const url = `${API_BASE}${endpoint}`;
+      console.log('POST request to:', url);
+      return axios.post(url, data, { headers });
+    },
+    put: async (endpoint, data) => {
+      const url = `${API_BASE}${endpoint}`;
+      console.log('PUT request to:', url);
+      return axios.put(url, data, { headers });
+    },
+    delete: async (endpoint) => {
+      const url = `${API_BASE}${endpoint}`;
+      console.log('DELETE request to:', url);
+      return axios.delete(url, { headers });
     }
-  });
-  
-  // Add request interceptor for debugging
-  instance.interceptors.request.use((config) => {
-    console.log('Auth Axios request to:', config.url, 'with headers:', config.headers);
-    return config;
-  });
-  
-  return instance;
+  };
 };
 
 // ==================== LOGIN COMPONENT ====================
