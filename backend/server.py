@@ -190,14 +190,31 @@ def serialize_doc(doc):
 
 # ==================== AUTH ENDPOINTS ====================
 
-@api_router.post("/auth/login")
-async def login(credentials: HTTPBasicCredentials = Depends(security)):
-    verify_credentials(credentials)
-    return {"message": "Login exitoso", "username": credentials.username}
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class LoginResponse(BaseModel):
+    message: str
+    token: str
+    username: str
+
+@api_router.post("/auth/login", response_model=LoginResponse)
+async def login(request: LoginRequest):
+    if request.username == VALID_USERNAME and request.password == VALID_PASSWORD:
+        return LoginResponse(
+            message="Login exitoso",
+            token=VALID_TOKEN,
+            username=request.username
+        )
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Credenciales inválidas"
+    )
 
 @api_router.get("/auth/verify")
-async def verify_auth(username: str = Depends(verify_credentials)):
-    return {"authenticated": True, "username": username}
+async def verify_auth(token: str = Depends(verify_token)):
+    return {"authenticated": True}
 
 # ==================== VIGENCIAS ENDPOINTS ====================
 
