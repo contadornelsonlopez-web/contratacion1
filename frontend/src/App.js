@@ -1330,7 +1330,7 @@ export default function App() {
     toast.success("Sesión cerrada");
   };
 
-  if (!token) {
+  if (!token || !api) {
     return (
       <>
         <Toaster position="top-right" richColors />
