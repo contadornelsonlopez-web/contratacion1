@@ -1308,29 +1308,35 @@ export default function App() {
   const [token, setToken] = useState(null);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [api, setApi] = useState(null);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("auth_token");
     if (saved) {
+      const newApi = createAuthAxios(saved);
       setToken(saved);
-      setApi(createAuthAxios(saved));
+      setApi(newApi);
+      setIsReady(true);
     }
   }, []);
 
   const handleLogin = (newToken) => {
+    const newApi = createAuthAxios(newToken);
     setToken(newToken);
-    setApi(createAuthAxios(newToken));
+    setApi(newApi);
+    setIsReady(true);
     localStorage.setItem("auth_token", newToken);
   };
 
   const handleLogout = () => {
     setToken(null);
     setApi(null);
+    setIsReady(false);
     localStorage.removeItem("auth_token");
     toast.success("Sesión cerrada");
   };
 
-  if (!token || !api) {
+  if (!isReady || !token || !api) {
     return (
       <>
         <Toaster position="top-right" richColors />
