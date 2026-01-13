@@ -1283,33 +1283,32 @@ const EntidadesModule = ({ api }) => {
 
 // ==================== MAIN APP ====================
 export default function App() {
-  const [credentials, setCredentials] = useState(null);
+  const [token, setToken] = useState(null);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [api, setApi] = useState(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("auth_credentials");
+    const saved = localStorage.getItem("auth_token");
     if (saved) {
-      const creds = JSON.parse(saved);
-      setCredentials(creds);
-      setApi(createAuthAxios(creds));
+      setToken(saved);
+      setApi(createAuthAxios(saved));
     }
   }, []);
 
-  const handleLogin = (creds) => {
-    setCredentials(creds);
-    setApi(createAuthAxios(creds));
-    localStorage.setItem("auth_credentials", JSON.stringify(creds));
+  const handleLogin = (newToken) => {
+    setToken(newToken);
+    setApi(createAuthAxios(newToken));
+    localStorage.setItem("auth_token", newToken);
   };
 
   const handleLogout = () => {
-    setCredentials(null);
+    setToken(null);
     setApi(null);
-    localStorage.removeItem("auth_credentials");
+    localStorage.removeItem("auth_token");
     toast.success("Sesión cerrada");
   };
 
-  if (!credentials) {
+  if (!token) {
     return (
       <>
         <Toaster position="top-right" richColors />
@@ -1321,7 +1320,7 @@ export default function App() {
   return (
     <>
       <Toaster position="top-right" richColors />
-      <AuthContext.Provider value={{ credentials, api }}>
+      <AuthContext.Provider value={{ token, api }}>
         <div className="flex h-screen bg-slate-100">
           <Sidebar
             activeSection={activeSection}
