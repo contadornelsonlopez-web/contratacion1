@@ -1327,7 +1327,7 @@ export default function App() {
   useEffect(() => {
     const saved = localStorage.getItem("auth_token");
     if (saved) {
-      const newApi = createAuthAxios(saved);
+      const newApi = createApi(saved);
       setToken(saved);
       setApi(newApi);
       setIsReady(true);
@@ -1335,7 +1335,7 @@ export default function App() {
   }, []);
 
   const handleLogin = (newToken) => {
-    const newApi = createAuthAxios(newToken);
+    const newApi = createApi(newToken);
     setToken(newToken);
     setApi(newApi);
     setIsReady(true);
