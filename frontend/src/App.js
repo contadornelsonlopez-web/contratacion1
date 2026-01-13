@@ -193,14 +193,19 @@ const Dashboard = ({ api }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchStats();
-  }, []);
+    if (api) {
+      fetchStats();
+    }
+  }, [api]);
 
   const fetchStats = async () => {
     try {
+      console.log('Fetching stats from:', `${API}/dashboard/stats`);
       const response = await api.get(`${API}/dashboard/stats`);
+      console.log('Stats response:', response.data);
       setStats(response.data);
     } catch (error) {
+      console.error('Error fetching stats:', error);
       toast.error("Error al cargar estadísticas");
     } finally {
       setLoading(false);
