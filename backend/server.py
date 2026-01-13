@@ -1,5 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, UploadFile, File, Form
-from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status, UploadFile, File, Form, Header
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -33,23 +32,29 @@ app = FastAPI(title="Sistema de Contratación Pública")
 # Create router with /api prefix
 api_router = APIRouter(prefix="/api")
 
-# Security
-security = HTTPBasic()
-
 # Hardcoded credentials
 VALID_USERNAME = "gerencia@afinsas"
 VALID_PASSWORD = "98564132"
 
-def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
-    correct_username = secrets.compare_digest(credentials.username, VALID_USERNAME)
-    correct_password = secrets.compare_digest(credentials.password, VALID_PASSWORD)
-    if not (correct_username and correct_password):
+# Simple token for session
+VALID_TOKEN = "contratacion_publica_token_2024"
+
+async def verify_token(authorization: Optional[str] = Header(None)):
+    if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Credenciales inválidas",
-            headers={"WWW-Authenticate": "Basic"},
+            detail="Token de autorización requerido"
         )
-    return credentials.username
+    
+    # Support both "Bearer token" and just "token"
+    token = authorization.replace("Bearer ", "") if authorization.startswith("Bearer ") else authorization
+    
+    if token != VALID_TOKEN:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token inválido"
+        )
+    return token
 
 # ==================== MODELS ====================
 
