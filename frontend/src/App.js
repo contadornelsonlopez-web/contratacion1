@@ -29,8 +29,14 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL?.replace('http://', 'https://') || '';
+// Force HTTPS for backend URL
+const rawBackendUrl = process.env.REACT_APP_BACKEND_URL || '';
+const BACKEND_URL = rawBackendUrl.startsWith('http://') 
+  ? rawBackendUrl.replace('http://', 'https://') 
+  : rawBackendUrl;
 const API = `${BACKEND_URL}/api`;
+
+console.log('Backend URL:', BACKEND_URL); // Debug log
 
 // Auth Context
 const AuthContext = createContext(null);
