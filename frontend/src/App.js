@@ -5,35 +5,28 @@ import { Toaster, toast } from "sonner";
 import {
   Building2,
   Users,
-  FileText,
-  LayoutDashboard,
+  Calendar,
   LogOut,
   Plus,
   Edit,
   Trash2,
-  Eye,
-  ChevronRight,
-  Download,
   Search,
   Menu,
   X,
-  CheckCircle,
-  Clock,
-  AlertCircle,
-  FileCheck,
   Briefcase,
+  User,
+  Upload,
+  Image,
+  LayoutDashboard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -41,7 +34,6 @@ const API = `${BACKEND_URL}/api`;
 
 // Auth Context
 const AuthContext = createContext(null);
-
 const useAuth = () => useContext(AuthContext);
 
 // Create axios instance with auth
@@ -82,7 +74,7 @@ const LoginPage = ({ onLogin }) => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
-            <FileText className="w-8 h-8 text-white" />
+            <Briefcase className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl">Sistema de Contratación Pública</CardTitle>
           <CardDescription>Ingrese sus credenciales para acceder</CardDescription>
@@ -129,9 +121,9 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "entidades", label: "Entidades", icon: Building2 },
+    { id: "vigencias", label: "Vigencias", icon: Calendar },
     { id: "proveedores", label: "Proveedores", icon: Users },
-    { id: "procesos", label: "Procesos", icon: FileText },
+    { id: "entidades", label: "Entidades", icon: Building2 },
   ];
 
   return (
@@ -139,7 +131,7 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
       <div className="p-4 flex items-center justify-between border-b border-slate-700">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <FileText className="w-6 h-6 text-blue-400" />
+            <Briefcase className="w-6 h-6 text-blue-400" />
             <span className="font-bold text-sm">Contratación</span>
           </div>
         )}
@@ -197,26 +189,6 @@ const Dashboard = ({ api }) => {
     }
   };
 
-  const estadoColors = {
-    borrador: "bg-gray-500",
-    publicado: "bg-blue-500",
-    en_evaluacion: "bg-yellow-500",
-    adjudicado: "bg-purple-500",
-    en_ejecucion: "bg-orange-500",
-    finalizado: "bg-green-500",
-    liquidado: "bg-emerald-700",
-  };
-
-  const estadoLabels = {
-    borrador: "Borrador",
-    publicado: "Publicado",
-    en_evaluacion: "En Evaluación",
-    adjudicado: "Adjudicado",
-    en_ejecucion: "En Ejecución",
-    finalizado: "Finalizado",
-    liquidado: "Liquidado",
-  };
-
   if (loading) {
     return <div className="flex items-center justify-center h-64">Cargando...</div>;
   }
@@ -228,59 +200,725 @@ const Dashboard = ({ api }) => {
         <p className="text-slate-600">Resumen del sistema de contratación pública</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-600">Vigencias</CardTitle>
+            <Calendar className="w-5 h-5 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{stats?.vigencias || 0}</div>
+            <p className="text-xs text-slate-500">Años fiscales registrados</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-600">Personas Naturales</CardTitle>
+            <User className="w-5 h-5 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{stats?.personas_naturales || 0}</div>
+            <p className="text-xs text-slate-500">Proveedores naturales</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-600">Personas Jurídicas</CardTitle>
+            <Briefcase className="w-5 h-5 text-purple-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold">{stats?.personas_juridicas || 0}</div>
+            <p className="text-xs text-slate-500">Empresas registradas</p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-600">Entidades</CardTitle>
-            <Building2 className="w-5 h-5 text-blue-600" />
+            <Building2 className="w-5 h-5 text-orange-600" />
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{stats?.entidades || 0}</div>
-            <p className="text-xs text-slate-500">Instituciones registradas</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600">Proveedores</CardTitle>
-            <Users className="w-5 h-5 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{stats?.proveedores || 0}</div>
-            <p className="text-xs text-slate-500">Proveedores registrados</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600">Procesos</CardTitle>
-            <FileText className="w-5 h-5 text-purple-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold">{stats?.procesos || 0}</div>
-            <p className="text-xs text-slate-500">Procesos de contratación</p>
+            <p className="text-xs text-slate-500">Instituciones educativas</p>
           </CardContent>
         </Card>
       </div>
+    </div>
+  );
+};
+
+// ==================== VIGENCIAS COMPONENT ====================
+const VigenciasModule = ({ api }) => {
+  const [vigencias, setVigencias] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [anio, setAnio] = useState("");
+
+  useEffect(() => {
+    fetchVigencias();
+  }, []);
+
+  const fetchVigencias = async () => {
+    try {
+      const response = await api.get("/vigencias");
+      setVigencias(response.data);
+    } catch (error) {
+      toast.error("Error al cargar vigencias");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInicializar = async () => {
+    try {
+      const response = await api.post("/vigencias/inicializar");
+      toast.success(response.data.message);
+      fetchVigencias();
+    } catch (error) {
+      toast.error("Error al inicializar vigencias");
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post("/vigencias", { anio: parseInt(anio), descripcion: `Vigencia fiscal ${anio}` });
+      toast.success("Vigencia creada exitosamente");
+      setDialogOpen(false);
+      setAnio("");
+      fetchVigencias();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al crear vigencia");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("¿Está seguro de eliminar esta vigencia?")) {
+      try {
+        await api.delete(`/vigencias/${id}`);
+        toast.success("Vigencia eliminada exitosamente");
+        fetchVigencias();
+      } catch (error) {
+        toast.error("Error al eliminar vigencia");
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-6" data-testid="vigencias-module">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">Vigencias</h1>
+          <p className="text-slate-600">Gestión de años fiscales (2020-2050)</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleInicializar} data-testid="inicializar-vigencias-btn">
+            Inicializar 2020-2050
+          </Button>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-vigencia-btn">
+                <Plus className="w-4 h-4 mr-2" /> Nueva Vigencia
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Nueva Vigencia</DialogTitle>
+                <DialogDescription>Agregar un nuevo año fiscal</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Año *</Label>
+                  <Input
+                    type="number"
+                    min="2020"
+                    max="2050"
+                    value={anio}
+                    onChange={(e) => setAnio(e.target.value)}
+                    placeholder="Ej: 2025"
+                    required
+                    data-testid="vigencia-anio"
+                  />
+                </div>
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" data-testid="save-vigencia-btn">
+                    Guardar
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Procesos por Estado</CardTitle>
-          <CardDescription>Distribución de procesos según su estado actual</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-            {stats?.procesos_por_estado && Object.entries(stats.procesos_por_estado).map(([estado, count]) => (
-              <div key={estado} className="text-center p-4 rounded-lg bg-slate-50">
-                <div className={`w-3 h-3 rounded-full ${estadoColors[estado]} mx-auto mb-2`} />
-                <div className="text-2xl font-bold">{count}</div>
-                <div className="text-xs text-slate-600">{estadoLabels[estado]}</div>
-              </div>
-            ))}
-          </div>
+        <CardContent className="pt-6">
+          {loading ? (
+            <div className="text-center py-8">Cargando...</div>
+          ) : vigencias.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">
+              No hay vigencias registradas. Haga clic en "Inicializar 2020-2050" para crear todas las vigencias.
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
+              {vigencias.map((vigencia) => (
+                <div
+                  key={vigencia.id}
+                  className="relative group p-4 bg-slate-50 rounded-lg text-center hover:bg-slate-100 transition-colors"
+                >
+                  <div className="text-lg font-bold text-slate-800">{vigencia.anio}</div>
+                  <Badge variant={vigencia.activa ? "default" : "secondary"} className="mt-1">
+                    {vigencia.activa ? "Activa" : "Inactiva"}
+                  </Badge>
+                  <button
+                    onClick={() => handleDelete(vigencia.id)}
+                    className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-red-100 rounded"
+                  >
+                    <Trash2 className="w-3 h-3 text-red-500" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
+  );
+};
+
+// ==================== PROVEEDORES COMPONENT ====================
+const ProveedoresModule = ({ api }) => {
+  const [activeTab, setActiveTab] = useState("naturales");
+  
+  return (
+    <div className="space-y-6" data-testid="proveedores-module">
+      <div>
+        <h1 className="text-3xl font-bold text-slate-800">Proveedores</h1>
+        <p className="text-slate-600">Gestión de personas naturales y jurídicas</p>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="naturales" data-testid="tab-naturales">
+            <User className="w-4 h-4 mr-2" /> Personas Naturales
+          </TabsTrigger>
+          <TabsTrigger value="juridicas" data-testid="tab-juridicas">
+            <Briefcase className="w-4 h-4 mr-2" /> Personas Jurídicas
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="naturales">
+          <PersonasNaturalesSection api={api} />
+        </TabsContent>
+        
+        <TabsContent value="juridicas">
+          <PersonasJuridicasSection api={api} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+// ==================== PERSONAS NATURALES SECTION ====================
+const PersonasNaturalesSection = ({ api }) => {
+  const [personas, setPersonas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPersona, setEditingPersona] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState({
+    nombres: "",
+    apellidos: "",
+    cedula: "",
+    direccion: "",
+    telefono: "",
+    correo: "",
+  });
+
+  useEffect(() => {
+    fetchPersonas();
+  }, []);
+
+  const fetchPersonas = async () => {
+    try {
+      const response = await api.get("/personas-naturales");
+      setPersonas(response.data);
+    } catch (error) {
+      toast.error("Error al cargar personas naturales");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingPersona) {
+        await api.put(`/personas-naturales/${editingPersona.id}`, formData);
+        toast.success("Persona actualizada exitosamente");
+      } else {
+        await api.post("/personas-naturales", formData);
+        toast.success("Persona creada exitosamente");
+      }
+      setDialogOpen(false);
+      resetForm();
+      fetchPersonas();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al guardar persona");
+    }
+  };
+
+  const handleEdit = (persona) => {
+    setEditingPersona(persona);
+    setFormData({
+      nombres: persona.nombres || "",
+      apellidos: persona.apellidos || "",
+      cedula: persona.cedula || "",
+      direccion: persona.direccion || "",
+      telefono: persona.telefono || "",
+      correo: persona.correo || "",
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("¿Está seguro de eliminar esta persona?")) {
+      try {
+        await api.delete(`/personas-naturales/${id}`);
+        toast.success("Persona eliminada exitosamente");
+        fetchPersonas();
+      } catch (error) {
+        toast.error("Error al eliminar persona");
+      }
+    }
+  };
+
+  const resetForm = () => {
+    setEditingPersona(null);
+    setFormData({
+      nombres: "",
+      apellidos: "",
+      cedula: "",
+      direccion: "",
+      telefono: "",
+      correo: "",
+    });
+  };
+
+  const filteredPersonas = personas.filter(
+    (p) =>
+      `${p.nombres} ${p.apellidos}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.cedula.includes(searchTerm)
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <Search className="w-5 h-5 text-slate-400" />
+            <Input
+              placeholder="Buscar por nombre o cédula..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-sm"
+              data-testid="search-naturales"
+            />
+          </div>
+          <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-natural-btn">
+                <Plus className="w-4 h-4 mr-2" /> Nueva Persona Natural
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{editingPersona ? "Editar Persona Natural" : "Nueva Persona Natural"}</DialogTitle>
+                <DialogDescription>Complete los datos de la persona natural</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Nombres *</Label>
+                    <Input
+                      value={formData.nombres}
+                      onChange={(e) => setFormData({ ...formData, nombres: e.target.value })}
+                      placeholder="Nombres"
+                      required
+                      data-testid="natural-nombres"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Apellidos *</Label>
+                    <Input
+                      value={formData.apellidos}
+                      onChange={(e) => setFormData({ ...formData, apellidos: e.target.value })}
+                      placeholder="Apellidos"
+                      required
+                      data-testid="natural-apellidos"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Cédula *</Label>
+                    <Input
+                      value={formData.cedula}
+                      onChange={(e) => setFormData({ ...formData, cedula: e.target.value })}
+                      placeholder="00.000.000"
+                      required
+                      data-testid="natural-cedula"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Teléfono *</Label>
+                    <Input
+                      value={formData.telefono}
+                      onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                      placeholder="000 000 0000"
+                      required
+                      data-testid="natural-telefono"
+                    />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label>Dirección *</Label>
+                    <Input
+                      value={formData.direccion}
+                      onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
+                      placeholder="Dirección completa"
+                      required
+                      data-testid="natural-direccion"
+                    />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label>Correo Electrónico *</Label>
+                    <Input
+                      type="email"
+                      value={formData.correo}
+                      onChange={(e) => setFormData({ ...formData, correo: e.target.value })}
+                      placeholder="correo@ejemplo.com"
+                      required
+                      data-testid="natural-correo"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" data-testid="save-natural-btn">
+                    {editingPersona ? "Actualizar" : "Guardar"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="text-center py-8">Cargando...</div>
+        ) : filteredPersonas.length === 0 ? (
+          <div className="text-center py-8 text-slate-500">
+            {searchTerm ? "No se encontraron personas" : "No hay personas naturales registradas"}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nombres</TableHead>
+                <TableHead>Apellidos</TableHead>
+                <TableHead>Cédula</TableHead>
+                <TableHead>Teléfono</TableHead>
+                <TableHead>Correo</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredPersonas.map((persona) => (
+                <TableRow key={persona.id}>
+                  <TableCell className="font-medium">{persona.nombres}</TableCell>
+                  <TableCell>{persona.apellidos}</TableCell>
+                  <TableCell>{persona.cedula}</TableCell>
+                  <TableCell>{persona.telefono}</TableCell>
+                  <TableCell>{persona.correo}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(persona)}>
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(persona.id)}>
+                      <Trash2 className="w-4 h-4 text-red-500" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+// ==================== PERSONAS JURÍDICAS SECTION ====================
+const PersonasJuridicasSection = ({ api }) => {
+  const [personas, setPersonas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPersona, setEditingPersona] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState({
+    razon_social: "",
+    identificacion: "",
+    direccion: "",
+    telefono: "",
+    correo: "",
+    representante_legal_nombre: "",
+    representante_legal_cedula: "",
+  });
+
+  useEffect(() => {
+    fetchPersonas();
+  }, []);
+
+  const fetchPersonas = async () => {
+    try {
+      const response = await api.get("/personas-juridicas");
+      setPersonas(response.data);
+    } catch (error) {
+      toast.error("Error al cargar personas jurídicas");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingPersona) {
+        await api.put(`/personas-juridicas/${editingPersona.id}`, formData);
+        toast.success("Empresa actualizada exitosamente");
+      } else {
+        await api.post("/personas-juridicas", formData);
+        toast.success("Empresa creada exitosamente");
+      }
+      setDialogOpen(false);
+      resetForm();
+      fetchPersonas();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al guardar empresa");
+    }
+  };
+
+  const handleEdit = (persona) => {
+    setEditingPersona(persona);
+    setFormData({
+      razon_social: persona.razon_social || "",
+      identificacion: persona.identificacion || "",
+      direccion: persona.direccion || "",
+      telefono: persona.telefono || "",
+      correo: persona.correo || "",
+      representante_legal_nombre: persona.representante_legal_nombre || "",
+      representante_legal_cedula: persona.representante_legal_cedula || "",
+    });
+    setDialogOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("¿Está seguro de eliminar esta empresa?")) {
+      try {
+        await api.delete(`/personas-juridicas/${id}`);
+        toast.success("Empresa eliminada exitosamente");
+        fetchPersonas();
+      } catch (error) {
+        toast.error("Error al eliminar empresa");
+      }
+    }
+  };
+
+  const resetForm = () => {
+    setEditingPersona(null);
+    setFormData({
+      razon_social: "",
+      identificacion: "",
+      direccion: "",
+      telefono: "",
+      correo: "",
+      representante_legal_nombre: "",
+      representante_legal_cedula: "",
+    });
+  };
+
+  const filteredPersonas = personas.filter(
+    (p) =>
+      p.razon_social.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.identificacion.includes(searchTerm)
+  );
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <Search className="w-5 h-5 text-slate-400" />
+            <Input
+              placeholder="Buscar por razón social o NIT..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-sm"
+              data-testid="search-juridicas"
+            />
+          </div>
+          <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-juridica-btn">
+                <Plus className="w-4 h-4 mr-2" /> Nueva Persona Jurídica
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg">
+              <DialogHeader>
+                <DialogTitle>{editingPersona ? "Editar Persona Jurídica" : "Nueva Persona Jurídica"}</DialogTitle>
+                <DialogDescription>Complete los datos de la empresa</DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="col-span-2 space-y-2">
+                    <Label>Razón Social *</Label>
+                    <Input
+                      value={formData.razon_social}
+                      onChange={(e) => setFormData({ ...formData, razon_social: e.target.value })}
+                      placeholder="Nombre de la empresa"
+                      required
+                      data-testid="juridica-razon-social"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Identificación (NIT) *</Label>
+                    <Input
+                      value={formData.identificacion}
+                      onChange={(e) => setFormData({ ...formData, identificacion: e.target.value })}
+                      placeholder="000.000.000-0"
+                      required
+                      data-testid="juridica-identificacion"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Teléfono *</Label>
+                    <Input
+                      value={formData.telefono}
+                      onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                      placeholder="000 000 0000"
+                      required
+                      data-testid="juridica-telefono"
+                    />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label>Dirección *</Label>
+                    <Input
+                      value={formData.direccion}
+                      onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
+                      placeholder="Dirección completa"
+                      required
+                      data-testid="juridica-direccion"
+                    />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label>Correo Electrónico *</Label>
+                    <Input
+                      type="email"
+                      value={formData.correo}
+                      onChange={(e) => setFormData({ ...formData, correo: e.target.value })}
+                      placeholder="correo@empresa.com"
+                      required
+                      data-testid="juridica-correo"
+                    />
+                  </div>
+                  <Separator className="col-span-2" />
+                  <div className="col-span-2">
+                    <Label className="text-sm font-semibold">Representante Legal</Label>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Nombre del Representante *</Label>
+                    <Input
+                      value={formData.representante_legal_nombre}
+                      onChange={(e) => setFormData({ ...formData, representante_legal_nombre: e.target.value })}
+                      placeholder="Nombre completo"
+                      required
+                      data-testid="juridica-rep-nombre"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Cédula del Representante *</Label>
+                    <Input
+                      value={formData.representante_legal_cedula}
+                      onChange={(e) => setFormData({ ...formData, representante_legal_cedula: e.target.value })}
+                      placeholder="00.000.000"
+                      required
+                      data-testid="juridica-rep-cedula"
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" data-testid="save-juridica-btn">
+                    {editingPersona ? "Actualizar" : "Guardar"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="text-center py-8">Cargando...</div>
+        ) : filteredPersonas.length === 0 ? (
+          <div className="text-center py-8 text-slate-500">
+            {searchTerm ? "No se encontraron empresas" : "No hay personas jurídicas registradas"}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Razón Social</TableHead>
+                <TableHead>NIT</TableHead>
+                <TableHead>Representante Legal</TableHead>
+                <TableHead>Teléfono</TableHead>
+                <TableHead>Correo</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredPersonas.map((persona) => (
+                <TableRow key={persona.id}>
+                  <TableCell className="font-medium">{persona.razon_social}</TableCell>
+                  <TableCell>{persona.identificacion}</TableCell>
+                  <TableCell>
+                    <div>{persona.representante_legal_nombre}</div>
+                    <div className="text-xs text-slate-500">C.C. {persona.representante_legal_cedula}</div>
+                  </TableCell>
+                  <TableCell>{persona.telefono}</TableCell>
+                  <TableCell>{persona.correo}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(persona)}>
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDelete(persona.id)}>
+                      <Trash2 className="w-4 h-4 text-red-500" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 };
 
@@ -294,14 +932,14 @@ const EntidadesModule = ({ api }) => {
   const [formData, setFormData] = useState({
     nombre: "",
     nit: "",
-    codigo_dane: "",
-    direccion: "",
     municipio: "",
-    departamento: "",
+    direccion: "",
     telefono: "",
     correo: "",
     rector_nombre: "",
     rector_cedula: "",
+    logo_entidad: "",
+    logo_firma_rector: "",
   });
 
   useEffect(() => {
@@ -319,6 +957,21 @@ const EntidadesModule = ({ api }) => {
     }
   };
 
+  const handleImageUpload = (e, field) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error("La imagen no debe superar 2MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, [field]: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -333,7 +986,7 @@ const EntidadesModule = ({ api }) => {
       resetForm();
       fetchEntidades();
     } catch (error) {
-      toast.error("Error al guardar entidad");
+      toast.error(error.response?.data?.detail || "Error al guardar entidad");
     }
   };
 
@@ -342,14 +995,14 @@ const EntidadesModule = ({ api }) => {
     setFormData({
       nombre: entidad.nombre || "",
       nit: entidad.nit || "",
-      codigo_dane: entidad.codigo_dane || "",
-      direccion: entidad.direccion || "",
       municipio: entidad.municipio || "",
-      departamento: entidad.departamento || "",
+      direccion: entidad.direccion || "",
       telefono: entidad.telefono || "",
       correo: entidad.correo || "",
       rector_nombre: entidad.rector_nombre || "",
       rector_cedula: entidad.rector_cedula || "",
+      logo_entidad: entidad.logo_entidad || "",
+      logo_firma_rector: entidad.logo_firma_rector || "",
     });
     setDialogOpen(true);
   };
@@ -371,14 +1024,14 @@ const EntidadesModule = ({ api }) => {
     setFormData({
       nombre: "",
       nit: "",
-      codigo_dane: "",
-      direccion: "",
       municipio: "",
-      departamento: "",
+      direccion: "",
       telefono: "",
       correo: "",
       rector_nombre: "",
       rector_cedula: "",
+      logo_entidad: "",
+      logo_firma_rector: "",
     });
   };
 
@@ -408,8 +1061,8 @@ const EntidadesModule = ({ api }) => {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Nombre de la Institución *</Label>
+                <div className="col-span-2 space-y-2">
+                  <Label>Nombre de la Entidad *</Label>
                   <Input
                     value={formData.nombre}
                     onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
@@ -429,11 +1082,33 @@ const EntidadesModule = ({ api }) => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Código DANE</Label>
+                  <Label>Municipio *</Label>
                   <Input
-                    value={formData.codigo_dane}
-                    onChange={(e) => setFormData({ ...formData, codigo_dane: e.target.value })}
-                    placeholder="000000000000"
+                    value={formData.municipio}
+                    onChange={(e) => setFormData({ ...formData, municipio: e.target.value })}
+                    placeholder="Municipio"
+                    required
+                    data-testid="entidad-municipio"
+                  />
+                </div>
+                <div className="col-span-2 space-y-2">
+                  <Label>Dirección *</Label>
+                  <Input
+                    value={formData.direccion}
+                    onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
+                    placeholder="Dirección completa"
+                    required
+                    data-testid="entidad-direccion"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Teléfono *</Label>
+                  <Input
+                    value={formData.telefono}
+                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
+                    placeholder="000 000 0000"
+                    required
+                    data-testid="entidad-telefono"
                   />
                 </div>
                 <div className="space-y-2">
@@ -444,42 +1119,13 @@ const EntidadesModule = ({ api }) => {
                     onChange={(e) => setFormData({ ...formData, correo: e.target.value })}
                     placeholder="correo@institucion.edu.co"
                     required
+                    data-testid="entidad-correo"
                   />
                 </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Dirección *</Label>
-                  <Input
-                    value={formData.direccion}
-                    onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                    placeholder="Calle 00 # 00-00"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Municipio *</Label>
-                  <Input
-                    value={formData.municipio}
-                    onChange={(e) => setFormData({ ...formData, municipio: e.target.value })}
-                    placeholder="Municipio"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Departamento *</Label>
-                  <Input
-                    value={formData.departamento}
-                    onChange={(e) => setFormData({ ...formData, departamento: e.target.value })}
-                    placeholder="Departamento"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Teléfono</Label>
-                  <Input
-                    value={formData.telefono}
-                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                    placeholder="000 000 0000"
-                  />
+                
+                <Separator className="col-span-2" />
+                <div className="col-span-2">
+                  <Label className="text-sm font-semibold">Información del Rector</Label>
                 </div>
                 <div className="space-y-2">
                   <Label>Nombre del Rector *</Label>
@@ -488,6 +1134,7 @@ const EntidadesModule = ({ api }) => {
                     onChange={(e) => setFormData({ ...formData, rector_nombre: e.target.value })}
                     placeholder="Nombre completo"
                     required
+                    data-testid="entidad-rector-nombre"
                   />
                 </div>
                 <div className="space-y-2">
@@ -497,7 +1144,55 @@ const EntidadesModule = ({ api }) => {
                     onChange={(e) => setFormData({ ...formData, rector_cedula: e.target.value })}
                     placeholder="00.000.000"
                     required
+                    data-testid="entidad-rector-cedula"
                   />
+                </div>
+                
+                <Separator className="col-span-2" />
+                <div className="col-span-2">
+                  <Label className="text-sm font-semibold">Logos e Imágenes</Label>
+                </div>
+                <div className="space-y-2">
+                  <Label>Logo de la Entidad</Label>
+                  <div className="flex items-center gap-4">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, 'logo_entidad')}
+                      className="hidden"
+                      id="logo-entidad-input"
+                    />
+                    <label
+                      htmlFor="logo-entidad-input"
+                      className="flex items-center gap-2 px-4 py-2 border rounded-md cursor-pointer hover:bg-slate-50"
+                    >
+                      <Upload className="w-4 h-4" /> Subir Logo
+                    </label>
+                    {formData.logo_entidad && (
+                      <img src={formData.logo_entidad} alt="Logo" className="w-12 h-12 object-contain border rounded" />
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>Firma del Rector</Label>
+                  <div className="flex items-center gap-4">
+                    <Input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload(e, 'logo_firma_rector')}
+                      className="hidden"
+                      id="firma-rector-input"
+                    />
+                    <label
+                      htmlFor="firma-rector-input"
+                      className="flex items-center gap-2 px-4 py-2 border rounded-md cursor-pointer hover:bg-slate-50"
+                    >
+                      <Upload className="w-4 h-4" /> Subir Firma
+                    </label>
+                    {formData.logo_firma_rector && (
+                      <img src={formData.logo_firma_rector} alt="Firma" className="w-16 h-12 object-contain border rounded" />
+                    )}
+                  </div>
                 </div>
               </div>
               <DialogFooter>
@@ -537,6 +1232,7 @@ const EntidadesModule = ({ api }) => {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Logo</TableHead>
                   <TableHead>Nombre</TableHead>
                   <TableHead>NIT</TableHead>
                   <TableHead>Municipio</TableHead>
@@ -548,10 +1244,22 @@ const EntidadesModule = ({ api }) => {
               <TableBody>
                 {filteredEntidades.map((entidad) => (
                   <TableRow key={entidad.id}>
+                    <TableCell>
+                      {entidad.logo_entidad ? (
+                        <img src={entidad.logo_entidad} alt="Logo" className="w-10 h-10 object-contain rounded" />
+                      ) : (
+                        <div className="w-10 h-10 bg-slate-100 rounded flex items-center justify-center">
+                          <Image className="w-5 h-5 text-slate-400" />
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell className="font-medium">{entidad.nombre}</TableCell>
                     <TableCell>{entidad.nit}</TableCell>
-                    <TableCell>{entidad.municipio}, {entidad.departamento}</TableCell>
-                    <TableCell>{entidad.rector_nombre}</TableCell>
+                    <TableCell>{entidad.municipio}</TableCell>
+                    <TableCell>
+                      <div>{entidad.rector_nombre}</div>
+                      <div className="text-xs text-slate-500">C.C. {entidad.rector_cedula}</div>
+                    </TableCell>
                     <TableCell>{entidad.correo}</TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon" onClick={() => handleEdit(entidad)}>
@@ -572,363 +1280,13 @@ const EntidadesModule = ({ api }) => {
   );
 };
 
-// ==================== PROVEEDORES COMPONENT ====================
-const ProveedoresModule = ({ api }) => {
-  const [proveedores, setProveedores] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingProveedor, setEditingProveedor] = useState(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState({
-    tipo_persona: "juridica",
-    razon_social: "",
-    nit: "",
-    representante_legal: "",
-    cedula_representante: "",
-    direccion: "",
-    municipio: "",
-    departamento: "",
-    telefono: "",
-    correo: "",
-    actividad_economica: "",
-    banco: "",
-    tipo_cuenta: "",
-    numero_cuenta: "",
-  });
-
-  useEffect(() => {
-    fetchProveedores();
-  }, []);
-
-  const fetchProveedores = async () => {
-    try {
-      const response = await api.get("/proveedores");
-      setProveedores(response.data);
-    } catch (error) {
-      toast.error("Error al cargar proveedores");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      if (editingProveedor) {
-        await api.put(`/proveedores/${editingProveedor.id}`, formData);
-        toast.success("Proveedor actualizado exitosamente");
-      } else {
-        await api.post("/proveedores", formData);
-        toast.success("Proveedor creado exitosamente");
-      }
-      setDialogOpen(false);
-      resetForm();
-      fetchProveedores();
-    } catch (error) {
-      toast.error("Error al guardar proveedor");
-    }
-  };
-
-  const handleEdit = (proveedor) => {
-    setEditingProveedor(proveedor);
-    setFormData({
-      tipo_persona: proveedor.tipo_persona || "juridica",
-      razon_social: proveedor.razon_social || "",
-      nit: proveedor.nit || "",
-      representante_legal: proveedor.representante_legal || "",
-      cedula_representante: proveedor.cedula_representante || "",
-      direccion: proveedor.direccion || "",
-      municipio: proveedor.municipio || "",
-      departamento: proveedor.departamento || "",
-      telefono: proveedor.telefono || "",
-      correo: proveedor.correo || "",
-      actividad_economica: proveedor.actividad_economica || "",
-      banco: proveedor.banco || "",
-      tipo_cuenta: proveedor.tipo_cuenta || "",
-      numero_cuenta: proveedor.numero_cuenta || "",
-    });
-    setDialogOpen(true);
-  };
-
-  const handleDelete = async (id) => {
-    if (window.confirm("¿Está seguro de eliminar este proveedor?")) {
-      try {
-        await api.delete(`/proveedores/${id}`);
-        toast.success("Proveedor eliminado exitosamente");
-        fetchProveedores();
-      } catch (error) {
-        toast.error("Error al eliminar proveedor");
-      }
-    }
-  };
-
-  const resetForm = () => {
-    setEditingProveedor(null);
-    setFormData({
-      tipo_persona: "juridica",
-      razon_social: "",
-      nit: "",
-      representante_legal: "",
-      cedula_representante: "",
-      direccion: "",
-      municipio: "",
-      departamento: "",
-      telefono: "",
-      correo: "",
-      actividad_economica: "",
-      banco: "",
-      tipo_cuenta: "",
-      numero_cuenta: "",
-    });
-  };
-
-  const filteredProveedores = proveedores.filter(
-    (p) =>
-      p.razon_social.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      p.nit.includes(searchTerm)
-  );
-
-  return (
-    <div className="space-y-6" data-testid="proveedores-module">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-800">Proveedores</h1>
-          <p className="text-slate-600">Gestión de proveedores y contratistas</p>
-        </div>
-        <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
-          <DialogTrigger asChild>
-            <Button data-testid="add-proveedor-btn">
-              <Plus className="w-4 h-4 mr-2" /> Nuevo Proveedor
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>{editingProveedor ? "Editar Proveedor" : "Nuevo Proveedor"}</DialogTitle>
-              <DialogDescription>Complete los datos del proveedor o contratista</DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Tipo de Persona *</Label>
-                  <Select value={formData.tipo_persona} onValueChange={(v) => setFormData({ ...formData, tipo_persona: v })}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="natural">Persona Natural</SelectItem>
-                      <SelectItem value="juridica">Persona Jurídica</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>NIT / Cédula *</Label>
-                  <Input
-                    value={formData.nit}
-                    onChange={(e) => setFormData({ ...formData, nit: e.target.value })}
-                    placeholder="000.000.000-0"
-                    required
-                    data-testid="proveedor-nit"
-                  />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Razón Social / Nombre *</Label>
-                  <Input
-                    value={formData.razon_social}
-                    onChange={(e) => setFormData({ ...formData, razon_social: e.target.value })}
-                    placeholder="Nombre o razón social"
-                    required
-                    data-testid="proveedor-razon-social"
-                  />
-                </div>
-                {formData.tipo_persona === "juridica" && (
-                  <>
-                    <div className="space-y-2">
-                      <Label>Representante Legal</Label>
-                      <Input
-                        value={formData.representante_legal}
-                        onChange={(e) => setFormData({ ...formData, representante_legal: e.target.value })}
-                        placeholder="Nombre completo"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Cédula Representante</Label>
-                      <Input
-                        value={formData.cedula_representante}
-                        onChange={(e) => setFormData({ ...formData, cedula_representante: e.target.value })}
-                        placeholder="00.000.000"
-                      />
-                    </div>
-                  </>
-                )}
-                <div className="col-span-2 space-y-2">
-                  <Label>Dirección *</Label>
-                  <Input
-                    value={formData.direccion}
-                    onChange={(e) => setFormData({ ...formData, direccion: e.target.value })}
-                    placeholder="Dirección completa"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Municipio *</Label>
-                  <Input
-                    value={formData.municipio}
-                    onChange={(e) => setFormData({ ...formData, municipio: e.target.value })}
-                    placeholder="Municipio"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Departamento *</Label>
-                  <Input
-                    value={formData.departamento}
-                    onChange={(e) => setFormData({ ...formData, departamento: e.target.value })}
-                    placeholder="Departamento"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Teléfono</Label>
-                  <Input
-                    value={formData.telefono}
-                    onChange={(e) => setFormData({ ...formData, telefono: e.target.value })}
-                    placeholder="000 000 0000"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Correo Electrónico *</Label>
-                  <Input
-                    type="email"
-                    value={formData.correo}
-                    onChange={(e) => setFormData({ ...formData, correo: e.target.value })}
-                    placeholder="correo@empresa.com"
-                    required
-                  />
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Actividad Económica</Label>
-                  <Input
-                    value={formData.actividad_economica}
-                    onChange={(e) => setFormData({ ...formData, actividad_economica: e.target.value })}
-                    placeholder="Descripción de actividad económica"
-                  />
-                </div>
-                <Separator className="col-span-2" />
-                <div className="col-span-2">
-                  <Label className="text-sm font-semibold">Información Bancaria</Label>
-                </div>
-                <div className="space-y-2">
-                  <Label>Banco</Label>
-                  <Input
-                    value={formData.banco}
-                    onChange={(e) => setFormData({ ...formData, banco: e.target.value })}
-                    placeholder="Nombre del banco"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Tipo de Cuenta</Label>
-                  <Select value={formData.tipo_cuenta} onValueChange={(v) => setFormData({ ...formData, tipo_cuenta: v })}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ahorros">Ahorros</SelectItem>
-                      <SelectItem value="corriente">Corriente</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="col-span-2 space-y-2">
-                  <Label>Número de Cuenta</Label>
-                  <Input
-                    value={formData.numero_cuenta}
-                    onChange={(e) => setFormData({ ...formData, numero_cuenta: e.target.value })}
-                    placeholder="0000000000"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
-                  Cancelar
-                </Button>
-                <Button type="submit" data-testid="save-proveedor-btn">
-                  {editingProveedor ? "Actualizar" : "Guardar"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <Search className="w-5 h-5 text-slate-400" />
-            <Input
-              placeholder="Buscar por nombre o NIT..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="max-w-sm"
-              data-testid="search-proveedores"
-            />
-          </div>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="text-center py-8">Cargando...</div>
-          ) : filteredProveedores.length === 0 ? (
-            <div className="text-center py-8 text-slate-500">
-              {searchTerm ? "No se encontraron proveedores" : "No hay proveedores registrados"}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Razón Social</TableHead>
-                  <TableHead>NIT</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Municipio</TableHead>
-                  <TableHead>Correo</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProveedores.map((proveedor) => (
-                  <TableRow key={proveedor.id}>
-                    <TableCell className="font-medium">{proveedor.razon_social}</TableCell>
-                    <TableCell>{proveedor.nit}</TableCell>
-                    <TableCell>
-                      <Badge variant={proveedor.tipo_persona === "juridica" ? "default" : "secondary"}>
-                        {proveedor.tipo_persona === "juridica" ? "Jurídica" : "Natural"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{proveedor.municipio}, {proveedor.departamento}</TableCell>
-                    <TableCell>{proveedor.correo}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => handleEdit(proveedor)}>
-                        <Edit className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(proveedor.id)}>
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
-
+// ==================== MAIN APP ====================
 export default function App() {
   const [credentials, setCredentials] = useState(null);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [api, setApi] = useState(null);
 
   useEffect(() => {
-    // Check for saved credentials
     const saved = localStorage.getItem("auth_credentials");
     if (saved) {
       const creds = JSON.parse(saved);
@@ -971,30 +1329,12 @@ export default function App() {
           />
           <main className="flex-1 overflow-auto p-6">
             {activeSection === "dashboard" && <Dashboard api={api} />}
-            {activeSection === "entidades" && <EntidadesModule api={api} />}
+            {activeSection === "vigencias" && <VigenciasModule api={api} />}
             {activeSection === "proveedores" && <ProveedoresModule api={api} />}
-            {activeSection === "procesos" && <ProcesosModule api={api} />}
+            {activeSection === "entidades" && <EntidadesModule api={api} />}
           </main>
         </div>
       </AuthContext.Provider>
     </>
   );
 }
-
-// ==================== PROCESOS MODULE (Placeholder - will be in separate file) ====================
-const ProcesosModule = ({ api }) => {
-  return (
-    <div className="space-y-6" data-testid="procesos-module">
-      <div>
-        <h1 className="text-3xl font-bold text-slate-800">Procesos de Contratación</h1>
-        <p className="text-slate-600">Gestión de procesos y generación de formatos</p>
-      </div>
-      <Card>
-        <CardContent className="p-8 text-center">
-          <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-500">Módulo de Procesos en construcción...</p>
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
