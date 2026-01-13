@@ -33,19 +33,9 @@ import { Separator } from "@/components/ui/separator";
 // This avoids Mixed Content issues in the Emergent preview environment
 const API = '/api';
 
-// Configure axios globally to handle HTTPS
-axios.defaults.baseURL = API;
-
-// Add request interceptor to force HTTPS
+// Add request interceptor to debug requests
 axios.interceptors.request.use((config) => {
-  // If the URL starts with http://, change to https://
-  if (config.url && config.url.startsWith('http://')) {
-    config.url = config.url.replace('http://', 'https://');
-  }
-  if (config.baseURL && config.baseURL.startsWith('http://')) {
-    config.baseURL = config.baseURL.replace('http://', 'https://');
-  }
-  console.log('Axios request to:', config.baseURL, config.url);
+  console.log('Axios request to:', config.url);
   return config;
 }, (error) => {
   return Promise.reject(error);
