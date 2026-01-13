@@ -36,11 +36,14 @@ const API = `${BACKEND_URL}/api`;
 const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
 
-// Create axios instance with auth
-const createAuthAxios = (credentials) => {
+// Create axios instance with token auth
+const createAuthAxios = (token) => {
   const instance = axios.create({
     baseURL: API,
-    auth: credentials,
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }
   });
   return instance;
 };
@@ -55,11 +58,9 @@ const LoginPage = ({ onLogin }) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axios.post(`${API}/auth/login`, {}, {
-        auth: { username, password }
-      });
+      const response = await axios.post(`${API}/auth/login`, { username, password });
       if (response.data.message === "Login exitoso") {
-        onLogin({ username, password });
+        onLogin(response.data.token);
         toast.success("Bienvenido al Sistema de Contratación Pública");
       }
     } catch (error) {
