@@ -48,7 +48,6 @@ const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
 
 // Create axios instance with token auth
-// baseURL is empty since API already contains '/api'
 const createAuthAxios = (token) => {
   const instance = axios.create({
     headers: {
@@ -56,6 +55,13 @@ const createAuthAxios = (token) => {
       'Content-Type': 'application/json'
     }
   });
+  
+  // Add request interceptor for debugging
+  instance.interceptors.request.use((config) => {
+    console.log('Auth Axios request to:', config.url, 'with headers:', config.headers);
+    return config;
+  });
+  
   return instance;
 };
 
