@@ -1369,29 +1369,38 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("dashboard");
   const [api, setApi] = useState(null);
   const [isReady, setIsReady] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("auth_token");
-    const savedUser = localStorage.getItem("auth_user");
-    if (savedToken && savedUser) {
-      const newApi = createApi(savedToken);
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
-      setApi(newApi);
-      // Verify token is still valid
-      newApi.get("/auth/me").then(response => {
-        setUser(response.data);
-        localStorage.setItem("auth_user", JSON.stringify(response.data));
-        setIsReady(true);
-      }).catch(() => {
-        // Token expired, clear storage
-        localStorage.removeItem("auth_token");
-        localStorage.removeItem("auth_user");
-        setToken(null);
-        setUser(null);
-        setApi(null);
-      });
-    }
+    const checkAuth = async () => {
+      const savedToken = localStorage.getItem("auth_token");
+      const savedUser = localStorage.getItem("auth_user");
+      
+      if (savedToken && savedUser) {
+        const newApi = createApi(savedToken);
+        try {
+          // Verify token is still valid
+          const response = await newApi.get("/auth/me");
+          setToken(savedToken);
+          setUser(response.data);
+          setApi(newApi);
+          localStorage.setItem("auth_user", JSON.stringify(response.data));
+          setIsReady(true);
+        } catch (error) {
+          // Token expired or invalid, clear storage
+          console.log("Token inválido, limpiando sesión...");
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("auth_user");
+          setToken(null);
+          setUser(null);
+          setApi(null);
+          setIsReady(false);
+        }
+      }
+      setIsLoading(false);
+    };
+    
+    checkAuth();
   }, []);
 
   const handleLogin = (newToken, userData) => {
