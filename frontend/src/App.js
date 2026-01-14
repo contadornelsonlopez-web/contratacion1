@@ -1877,6 +1877,7 @@ const ProcesosModule = ({ api }) => {
 
   const resetForm = () => {
     setEditingProceso(null);
+    setModoCotizacion("digitar");
     setFormData({
       vigencia: "",
       entidad_id: "",
@@ -1890,6 +1891,7 @@ const ProcesosModule = ({ api }) => {
       rubro_presupuestal: "2.1.2.02.02.008 Otros bienes transportables",
       fuente_recursos: "Gratuidad",
       items: [],
+      imagen_cotizacion: "",
       ofertas: [],
     });
   };
