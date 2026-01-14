@@ -1,0 +1,75 @@
+{
+  "summary": "Complete testing of Sistema de Contratación Pública - 24 Formatos feature. All backend APIs and frontend UI flows working correctly.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Formatos Dialog",
+        "issues": ["Minor: Scrollable list could benefit from scroll indicators to show more content below"]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/test_contratacion_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "App.js is very large (2000+ lines) - consider splitting into separate component files for better maintainability",
+    "useEffect hooks have missing dependencies warnings - should add eslint-disable comments or fix dependencies"
+  ],
+  "updated_files": [
+    "/app/tests/test_contratacion_api.py"
+  ],
+  "success_rate": {
+    "backend": "100% (20/20 tests passed)",
+    "frontend": "100% (all UI flows working)"
+  },
+  "test_credentials": {
+    "username": "gerencia@afinsas",
+    "password": "98564132",
+    "token": "contratacion_publica_token_2024"
+  },
+  "seed_data_creation": "Existing proceso 2025-001-811020022 used for testing",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Sistema de Contratación Pública with 24 document formats. Login with gerencia@afinsas/98564132. Navigate to Procesos module to access 24 Formatos dialog. Formatos 1-7 available in Borrador state, formatos 8-24 disabled until proceso advances to appropriate state. HTML preview uses iframe with srcDoc. PDF generation uses WeasyPrint.",
+  "tests_executed": {
+    "backend": [
+      "Authentication - login success/failure",
+      "Auth verification with/without token",
+      "Formatos list (24 formatos)",
+      "Procesos CRUD",
+      "Formatos HTML generation (formats 1-7)",
+      "Formatos PDF generation (formats 1, 15)",
+      "Formatos availability based on proceso state",
+      "Entidades, Vigencias, Dashboard stats"
+    ],
+    "frontend": [
+      "Login flow with credentials",
+      "Dashboard display",
+      "Navigation to Procesos module",
+      "24 Formatos dialog opening",
+      "Formatos list display with availability indicators",
+      "HTML preview loading in iframe",
+      "PDF download functionality",
+      "Disabled formatos (8-24) in Borrador state"
+    ]
+  },
+  "features_verified": {
+    "login": "✓ Working with gerencia@afinsas / 98564132",
+    "procesos_navigation": "✓ Sidebar navigation working",
+    "formatos_dialog": "✓ Opens with 24 formatos listed",
+    "formatos_availability": "✓ Formatos 1-7 enabled, 8-24 disabled in Borrador state",
+    "html_preview": "✓ Loads styled HTML in iframe",
+    "pdf_download": "✓ Generates and downloads PDF with correct filename",
+    "formato_1_estudios_previos": "✓ HTML and PDF working",
+    "formato_6_presupuesto_oficial": "✓ HTML and PDF working",
+    "formato_15_contrato": "✓ Correctly disabled in Borrador state (opacity 0.5)"
+  }
+}
