@@ -2369,3 +2369,317 @@ const PlantillasModule = ({ api }) => {
     </div>
   );
 };
+
+// ==================== USUARIOS MODULE (ADMIN ONLY) ====================
+const UsuariosModule = ({ api }) => {
+  const [usuarios, setUsuarios] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showDialog, setShowDialog] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    nombre: "",
+    apellido: "",
+    rol: "usuario"
+  });
+
+  useEffect(() => {
+    fetchUsuarios();
+  }, []);
+
+  const fetchUsuarios = async () => {
+    try {
+      setLoading(true);
+      const response = await api.get("/usuarios");
+      setUsuarios(response.data);
+    } catch (error) {
+      toast.error("Error al cargar usuarios");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      email: "",
+      password: "",
+      nombre: "",
+      apellido: "",
+      rol: "usuario"
+    });
+    setEditingUser(null);
+  };
+
+  const handleOpenDialog = (user = null) => {
+    if (user) {
+      setEditingUser(user);
+      setFormData({
+        email: user.email,
+        password: "", // Don't show password
+        nombre: user.nombre,
+        apellido: user.apellido,
+        rol: user.rol
+      });
+    } else {
+      resetForm();
+    }
+    setShowDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setShowDialog(false);
+    resetForm();
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingUser) {
+        // Update user
+        const updateData = { ...formData };
+        if (!updateData.password) {
+          delete updateData.password; // Don't update password if empty
+        }
+        await api.put(`/usuarios/${editingUser.id}`, updateData);
+        toast.success("Usuario actualizado exitosamente");
+      } else {
+        // Create user
+        if (!formData.password) {
+          toast.error("La contraseña es requerida para nuevos usuarios");
+          return;
+        }
+        await api.post("/usuarios", formData);
+        toast.success("Usuario creado exitosamente");
+      }
+      handleCloseDialog();
+      fetchUsuarios();
+    } catch (error) {
+      const message = error.response?.data?.detail || "Error al guardar usuario";
+      toast.error(message);
+    }
+  };
+
+  const handleDelete = async (userId) => {
+    if (!window.confirm("¿Está seguro de eliminar este usuario?")) return;
+    
+    try {
+      await api.delete(`/usuarios/${userId}`);
+      toast.success("Usuario eliminado exitosamente");
+      fetchUsuarios();
+    } catch (error) {
+      const message = error.response?.data?.detail || "Error al eliminar usuario";
+      toast.error(message);
+    }
+  };
+
+  const handleToggleActive = async (user) => {
+    try {
+      await api.put(`/usuarios/${user.id}`, { activo: !user.activo });
+      toast.success(user.activo ? "Usuario desactivado" : "Usuario activado");
+      fetchUsuarios();
+    } catch (error) {
+      toast.error("Error al cambiar estado del usuario");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">Gestión de Usuarios</h1>
+          <p className="text-slate-600">Administra los usuarios del sistema</p>
+        </div>
+        <Dialog open={showDialog} onOpenChange={setShowDialog}>
+          <DialogTrigger asChild>
+            <Button onClick={() => handleOpenDialog()} className="flex items-center gap-2">
+              <Plus className="w-4 h-4" />
+              Nuevo Usuario
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {editingUser ? "Editar Usuario" : "Nuevo Usuario"}
+              </DialogTitle>
+              <DialogDescription>
+                {editingUser 
+                  ? "Modifique los datos del usuario. Deje la contraseña vacía para no cambiarla."
+                  : "Complete los datos para crear un nuevo usuario"}
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="nombre">Nombre</Label>
+                  <Input
+                    id="nombre"
+                    value={formData.nombre}
+                    onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                    placeholder="Juan"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="apellido">Apellido</Label>
+                  <Input
+                    id="apellido"
+                    value={formData.apellido}
+                    onChange={(e) => setFormData({ ...formData, apellido: e.target.value })}
+                    placeholder="Pérez"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="email">Correo Electrónico</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="usuario@ejemplo.com"
+                  required
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password">
+                  Contraseña {editingUser && "(dejar vacío para mantener)"}
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  placeholder="********"
+                  required={!editingUser}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="rol">Rol</Label>
+                <Select
+                  value={formData.rol}
+                  onValueChange={(value) => setFormData({ ...formData, rol: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccione un rol" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="usuario">Usuario</SelectItem>
+                    <SelectItem value="admin">Administrador</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={handleCloseDialog}>
+                  Cancelar
+                </Button>
+                <Button type="submit">
+                  {editingUser ? "Guardar Cambios" : "Crear Usuario"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            Lista de Usuarios
+          </CardTitle>
+          <CardDescription>
+            {usuarios.length} usuario(s) registrado(s)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="text-center py-10">Cargando usuarios...</div>
+          ) : usuarios.length === 0 ? (
+            <div className="text-center py-10 text-slate-500">
+              No hay usuarios registrados
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Usuario</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Rol</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {usuarios.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold">
+                          {user.nombre?.charAt(0)}{user.apellido?.charAt(0)}
+                        </div>
+                        <div>
+                          <div className="font-medium">{user.nombre} {user.apellido}</div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>
+                      <Badge variant={user.rol === "admin" ? "default" : "secondary"}>
+                        {user.rol === "admin" ? "Administrador" : "Usuario"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={user.activo ? "outline" : "destructive"}
+                        className={user.activo ? "border-green-500 text-green-600" : ""}
+                      >
+                        {user.activo ? "Activo" : "Inactivo"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleToggleActive(user)}
+                          title={user.activo ? "Desactivar" : "Activar"}
+                        >
+                          {user.activo ? (
+                            <X className="w-4 h-4 text-orange-500" />
+                          ) : (
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                          )}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleOpenDialog(user)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDelete(user.id)}
+                          className="text-red-500 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
