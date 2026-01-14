@@ -1748,7 +1748,7 @@ const ProcesosModule = ({ api }) => {
       p.objeto_contrato?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatCurrency = (value) => {
+  const formatCurrency = (value) => { return formatMoney(value); };// Backup:
     return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
   };
 
