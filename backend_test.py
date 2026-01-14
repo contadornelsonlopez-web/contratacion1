@@ -230,6 +230,8 @@ class BackendTester:
         
         result = self.make_request("GET", "/usuarios", token=self.user_token, expected_status=403)
         
+        self.log(f"DEBUG: Result = {result}")
+        
         # Check if we got 403 status (which means access was correctly denied)
         if result.get("error") and "Status 403" in str(result.get("error")):
             self.log("✅ User correctly denied access to user management (403)")
