@@ -1934,12 +1934,24 @@ const ProcesosModule = ({ api }) => {
                   procesoId={selectedProceso?.id} 
                   estado={selectedProceso?.estado}
                   onSelectFormato={handleVerFormato}
+                  onDownloadPDF={handleDownloadPDF}
                 />
               </ScrollArea>
             </div>
             <div>
-              <h3 className="font-semibold mb-2">Vista Previa</h3>
-              <ScrollArea className="h-[500px] border rounded-lg p-4 bg-white">
+              <h3 className="font-semibold mb-2 flex justify-between items-center">
+                <span>Vista Previa</span>
+                {formatoViewer && (
+                  <Button 
+                    size="sm" 
+                    onClick={() => handleDownloadPDF(formatoViewer.formatoId)}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    <Download className="w-4 h-4 mr-1" /> Descargar PDF
+                  </Button>
+                )}
+              </h3>
+              <ScrollArea className="h-[500px] border rounded-lg bg-white">
                 {formatoViewer ? (
                   <FormatoViewer formato={formatoViewer} />
                 ) : (
