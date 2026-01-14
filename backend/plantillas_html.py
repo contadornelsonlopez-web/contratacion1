@@ -1312,4 +1312,742 @@ Consejo Directivo<br>
     </html>
     '''
 
-# Continúa en la siguiente parte...
+# ==================== PLANTILLA 11: ACTA RECEPCIÓN DE OBSERVACIONES ====================
+def plantilla_acta_observaciones(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Acta Recepción Observaciones - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ACTA DE RECEPCIÓN DE OBSERVACIONES AL PROCESO', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>Proceso de Selección para Régimen especial de contratación, para procesos con costo inferior a los 20 SMLMV según art.13 de la Ley 715 de 2001 y con fundamentos en el reglamento interno de contratación de la entidad según lo establecido en el numeral 6 del art.2.3.1.6.3.5 del decreto 1075 de 2015.</p>
+        </div>
+
+        <div class="seccion">
+            <p>En mi calidad de ordenador del gasto de la {entidad.get('nombre', '')}, identificada con {entidad.get('nit', '')}, certifico que para el proceso de oferta pública que se detalla al inicio del presente oficio, se apertura el proceso de presentación de objeciones de que impidan continuar con el proceso de selección o que requieran correcciones o adendas en alguno de los pasos.</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Fecha:</strong> {entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_cierre', ''))}</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Cordialmente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto')}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 12: RESPUESTA A OBSERVACIONES ====================
+def plantilla_respuesta_observaciones(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Respuesta Observaciones - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'RESPUESTA A LAS OBSERVACIONES DEL INFORME DE EVALUACIÓN', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>Proceso de Selección para Régimen especial de contratación, para procesos con costo inferior a los 20 SMLMV según art.13 de la Ley 715 de 2001 y con fundamentos en el reglamento interno de contratación de la entidad según lo establecido en el numeral 6 del art.2.3.1.6.3.5 del decreto 1075 de 2015.</p>
+        </div>
+
+        <div class="seccion">
+            <div class="seccion-titulo">Certificación de Respuesta a Observaciones</div>
+            <p>En mi calidad de ordenador del gasto de la {entidad.get('nombre', '')}, identificada con {entidad.get('nit', '')}, certifico que durante el proceso de oferta pública que se detalla al inicio del presente oficio, <strong>No se presentaron objeciones de ningún tipo</strong> que impidan continuar con el proceso de selección o que requieran correcciones o adendas en alguno de los pasos.</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Lugar y Fecha:</strong> {entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_adjudicacion', proceso.get('fecha_cierre', '')))}</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Cordialmente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto')}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 13: RESOLUCIÓN DE ADJUDICACIÓN ====================
+def plantilla_resolucion_adjudicacion(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Resolución de Adjudicación - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'RESOLUCIÓN RECTORAL DE ADJUDICACIÓN', entidad.get('logo_entidad'))}
+        
+        <div class="seccion texto-centrado">
+            <p><strong>PROCESO DE SELECCIÓN PARA RÉGIMEN ESPECIAL DE CONTRATACIÓN</strong></p>
+        </div>
+
+        <div class="seccion">
+            <p>El rector de La Institución Educativa, como orientador en la ejecución del proyecto educativo institucional y en uso de sus atribuciones y en especial las conferidas por la ley 715 de 2001 y las conferidas en el Reglamento de Contratación aprobadas por el Consejo Directivo mediante acuerdo y acta debidamente suscritos.</p>
+        </div>
+
+        <div class="seccion">
+            <div class="seccion-titulo">CONSIDERANDO</div>
+            <div class="considerando">
+                <p>Que el artículo 11 numeral 1º y artículo 30 numeral 1º de la ley 80 de 1993, establece que será competencia del ordenador del gasto de la entidad, ordenar y dirigir la celebración de licitaciones o concursos públicos y para la escogencia del contratista.</p>
+                <p>Que en el art.13 de la ley 715 de 2001 se establece que los actos y contratos de cuantía superior a veinte (20) salarios mínimos mensuales se regirán por las reglas de la contratación estatal, teniendo en cuenta su valor y naturaleza, y las circunstancias en las que se celebren.</p>
+                <p>Que Ninguna otra norma de la Ley 80 de 1993 será aplicable a los actos y contratos de cuantía inferior a veinte (20) salarios mínimos mensuales que hayan de vincularse a las cuentas de los Fondos, según lo establece el art.13 de la ley 715 de 2001 en su último párrafo.</p>
+                <p>Que para tal efecto se publicó en las carteleras de la Institución los documentos que respaldan la siguiente convocatoria pública de selección abreviada por mínima cuantía.</p>
+                <p>Que conforme a lo previsto en la ley 80 de 1993 y decretos reglamentarios, en el presente proceso contractual existe propuesta hábil para la adjudicación y que la propuesta hecha por el proponente {proveedor_nombre}.</p>
+                <p>Que el proponente antes descrito cumple con los requisitos establecidos en la invitación pública.</p>
+            </div>
+        </div>
+
+        <div class="seccion texto-centrado">
+            <p><strong>RESUELVE</strong></p>
+        </div>
+
+        <div class="seccion">
+            <div class="articulo">
+                <p><span class="articulo-titulo">ARTÍCULO PRIMERO:</span> Adjudicar La Invitación Pública por Proceso de Selección para Régimen especial de contratación, para procesos con costo inferior a los 20 SMLMV según art.13 de la Ley 715 de 2001 y con fundamentos en el reglamento interno de contratación de la entidad según lo establecido en el numeral 6 del art.2.3.1.6.3.5 del decreto 1075 de 2015 al proveedor que mayor calificación obtuvo durante el proceso de evaluación de propuesta, determinado en el cronograma de actividades para la evaluación de propuestas.</p>
+            </div>
+            
+            <div class="articulo">
+                <p><span class="articulo-titulo">ARTÍCULO SEGUNDO:</span> Que al proponente <strong>{proveedor_nombre}</strong>, le fue elegido y se le Adjudicó La Invitación Pública por selección abreviada de mínima cuantía, dado que obtuvo el mayor puntaje de calificación.</p>
+            </div>
+            
+            <div class="articulo">
+                <p><span class="articulo-titulo">ARTÍCULO TERCERO:</span> Las obligaciones derivadas del presente contrato, se cancelarán con cargo a los recursos de los Fondos de Servicios Educativos, respaldados con la disponibilidad y compromiso correspondiente que garantizan el debido proceso en el ciclo presupuestal como prerrequisito de ciclo de contratación estatal.</p>
+            </div>
+        </div>
+
+        <div class="seccion texto-centrado">
+            <p><strong>COMUNÍQUESE Y CÚMPLASE.</strong></p>
+            <p>Dado en el Municipio de {entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, el día {formato_fecha(proceso.get('fecha_adjudicacion', ''))}.</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Contratante y Rector(a) - ' + entidad.get('nombre', ''))}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 14: COMUNICACIÓN ACEPTACIÓN DE OFERTA ====================
+def plantilla_comunicacion_aceptacion(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Comunicación Aceptación - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'COMUNICACIÓN DE ACEPTACIÓN DE LA OFERTA', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_adjudicacion', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>Señor</p>
+            <p><strong>{proveedor_nombre}</strong></p>
+            <p>{proveedor_id}</p>
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Asunto:</strong> Comunicación de aceptación de la oferta presentada</p>
+        </div>
+
+        <div class="seccion">
+            <p>Cordial saludo,</p>
+            <p>Por medio de la presente, nos permitimos informarle que su oferta para el proceso de contratación para la adquisición de: <strong>{proceso.get('objeto_contrato', '')}</strong>, fue aceptada de manera expresa e incondicional por la Institución Educativa, de acuerdo con lo establecido en el decreto 1510 de 2013.</p>
+            <p>El presente documento de aceptación de la oferta y la propuesta presentada por su empresa, constituyen para todos los efectos parte integral de los documentos legales y reglamentarios de la invitación pública del día {formato_fecha(proceso.get('fecha_apertura', ''))}, con base en el cual se hará el registro presupuestal conforme al artículo 4 del decreto 2516 de 2011 y al artículo 85 del decreto 1510 de 2013.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Cordialmente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Contratante y Rector(a) - ' + entidad.get('nombre', ''))}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 15: CONTRATO ====================
+def plantilla_contrato(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Contrato - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'CONTRATO DE ' + proceso.get('tipo_contrato', 'SUMINISTRO').upper(), entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p>Entre los suscritos a saber, <strong>{entidad.get('rector_nombre', '')}</strong>, mayor de edad, identificado con cédula de ciudadanía número {entidad.get('rector_cedula', '')}, en su condición de Rector de la {entidad.get('nombre', '')}, facultado para contratar de conformidad con el Decreto 1075 de 2015, la Ley 80 de 1993, Ley 1150 de 2007, Decreto 1510 de 2013 compilado en el decreto 1082 de 2015, y demás disposiciones legales a la celebración del mismo y las que se expidan durante su vigencia; quien en adelante y para los efectos del presente contrato se denominará el contratante {entidad.get('nombre', '')} con el funcionario {entidad.get('rector_nombre', '')} identificado con {entidad.get('rector_cedula', '')} como Ordenador del Gasto de la entidad y de la otra <strong>{representante_nombre}</strong>, identificado con {representante_cedula}, en representación legal de {proveedor_nombre} con {proveedor_id}, Quien para los efectos jurídicos del presente acto se denominará EL CONTRATISTA, hemos acordado celebrar el presente contrato, que se regirá por las normas vigentes en materia contractual y las siguientes cláusulas, previas las siguientes consideraciones:</p>
+        </div>
+
+        <div class="seccion">
+            <div class="considerando">
+                <p>Que la Ley 715 de 2001, en su artículo 10, Funciones de Rectores o Directores. Numeral 10.16 dispone que: "Administrar el Fondo de Servicios Educativos y los recursos que por incentivos se le asignen, en los términos de la presente ley."</p>
+                <p>El Decreto 1075 de 2015 en su artículo 2.3.1.6.3.3 señala "ADMINISTRACIÓN DEL FONDO DE SERVICIOS EDUCATIVOS. El rector o director rural en coordinación con el consejo directivo del establecimiento educativo estatal administra el Fondo de Servicios Educativos de acuerdo con las funciones otorgadas por la Ley 715 de 2001 y el presente decreto.</p>
+                <p>Que igualmente el Decreto 1075 de 2015 establece claramente que el rector o director rural es el ordenador del gasto cuando en su artículo 2.3.1.6.3.4 dispone "ORDENACIÓN DEL GASTO. Los fondos de servicios educativos carecen de personería jurídica. El rector o director rural es el ordenador del gasto del Fondo de Servicios Educativos y su ejercicio no implica representación legal.</p>
+                <p>Que por lo antes enunciado se autoriza la contratación con el citado contratista, toda vez que cumple con los requisitos exigidos en las disposiciones antes enunciadas, y que se verificó y se constató las exigencias señaladas por la Institución Educativa, por lo tanto, acordamos:</p>
+            </div>
+        </div>
+
+        <div class="seccion">
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA PRIMERA. OBJETO:</p>
+                <p>En desarrollo del objeto contractual EL CONTRATISTA se obliga al {proceso.get('objeto_contrato', '')}, con las especificaciones técnicas y detalle de labores a realizar, según anexo 1 del presente contrato.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA SEGUNDA. OBLIGACIONES DE LAS PARTES:</p>
+                <p><strong>DEL CONTRATISTA:</strong> SE OBLIGA A LA EJECUCIÓN DEL PRESENTE CONTRATO SEGÚN LAS SIGUIENTES ESPECIFICACIONES PARA CON LA {entidad.get('nombre', '')} en el momento que sea requerido y según las características contempladas en el estudio de conveniencia y oportunidad y la propuesta, los cuales hacen parte integral de este contrato;</p>
+                <ol class="lista lista-numerada">
+                    <li>Cumplir con el objeto del contrato con la diligencia, eficiencia y responsabilidad requerida;</li>
+                    <li>Aportar los documentos necesarios para la legalidad del presente contrato,</li>
+                    <li>Presentar al interventor designado evidencias físicas y soportes que den cuenta de todas las actividades desarrolladas con la respectiva cuenta de cobro.</li>
+                </ol>
+                <p><strong>DE LA INSTITUCIÓN EDUCATIVA:</strong></p>
+                <ol class="lista lista-numerada">
+                    <li>Pagar al CONTRATISTA el valor pactado previo el cumplimiento de los requisitos que se señalen;</li>
+                    <li>Suministrar los documentos y la información requerida para el cabal cumplimiento del objeto contractual;</li>
+                    <li>Ejercer la interventoría del presente contrato.</li>
+                </ol>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA TERCERA. VALOR Y FORMA DE PAGO:</p>
+                <p>El valor total del presente contrato se estima en la suma de {numero_a_letras(proceso.get('valor_presupuestado', 0))} ({formato_moneda(proceso.get('valor_presupuestado', 0))}), los cuales cancelará la INSTITUCIÓN EDUCATIVA al CONTRATISTA previa presentación correcta de la cuenta de cobro o Factura electrónica de venta, según sea el caso para las responsabilidades tributarias del contratista y la certificación del cumplimiento de las obligaciones que haga el interventor o de quien haga sus veces. La INSTITUCION EDUCATIVA deducirá de dicho valor los impuestos de Ley a que hubiere lugar.</p>
+                <p class="paragrafo"><strong>PARÁGRAFO No.1.</strong> Es importante recalcar que las partes firmantes acuerdan, que durante la ejecución del contrato, se podrán realizar entregas parciales, las cuales deberán ser legalizadas mediante el acta de recibo a satisfacción con el detalle del bien o servicio entregado o terminado y con el detalle del grado de avance del contrato, y su correspondiente pago si es requerido por parte del proveedor, con el cumplimiento de requisitos legales establecidos en el manual de contratación.</p>
+                <p class="paragrafo"><strong>PARÁGRAFO No.2.</strong> El presente contrato tiene como soporte presupuestal el respectivo CDP y RCP que se detalla en la carátula inicial con el respectivo valor comprometido al 100%, el cual solo podrá ser cancelado si el proveedor hizo la entrega formal del bien o servicio contratado al 100% y en caso de no poderse ejecutar el contrato completamente, el contratante se compromete a pagar al contratista únicamente el valor del grado de avance detallado en la respectiva acta de recibo a satisfacción firmada por el ordenador del gasto y en las condiciones detalladas en el parágrafo anterior.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA CUARTA. PLAZO:</p>
+                <p>El plazo de la ejecución de este contrato se estipula como se detalla a continuación en la tabla adjunta. Este plazo en caso de llegarse a celebrar el contrato se contará a partir de la legalización del mismo y suscripción del acta de inicio por el contratista y el supervisor del contrato.</p>
+                <table class="tabla-info">
+                    <tr><td class="label">Plazo de Ejecución del Contrato</td><td>({proceso.get('plazo_dias', 0)}) días calendario</td></tr>
+                    <tr><td class="label">Fecha de Inicio del contrato</td><td>{formato_fecha(proceso.get('fecha_inicio_contrato', proceso.get('fecha_apertura', '')))}</td></tr>
+                    <tr><td class="label">Fecha de Finalización del contrato</td><td>{formato_fecha(proceso.get('fecha_fin_contrato', proceso.get('fecha_cierre', '')))}</td></tr>
+                </table>
+                <p>No obstante, si el objeto contractual se desarrolla antes del plazo señalado, habrá lugar a certificar por parte del Rector, la terminación del contrato por cumplimiento del objeto contractual.</p>
+                <p class="paragrafo"><strong>PARÁGRAFO:</strong> El término de ejecución puede ser prorrogado de común acuerdo entre las partes, en los términos de la ley, siempre que se presente justificación debidamente acreditada por el interventor del contrato y en todo caso deberá realizarse la prórroga, antes de emitirse y firmarse las actas de liquidación, terminación y recibo a satisfacción.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA QUINTA. SUSPENSIÓN:</p>
+                <p>En caso de presentarse suspensión en el plazo aquí previsto, se deberá elaborar la respectiva acta, la cual contendrá la causal de suspensión y deberá ser firmada por el Interventor designado y EL CONTRATISTA; una vez terminados los eventos que dieron origen a la suspensión, se suscribirá un acta en la que se dejará constancia de la reanudación de actividades.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA SEXTA. INDEMNIDAD:</p>
+                <p>En cumplimiento al artículo 6º del Decreto 4828 de 2008, el contratista se obliga a mantener indemne a la Institución Educativa por todo reclamo, demanda, acción legal y costos que puedan causarse o surgir por daños o lesiones a personas o bienes ocasionados por el Contratista o el personal que éste contrate, durante la ejecución del objeto contractual.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA SÉPTIMA. CLÁUSULA PENAL PECUNIARIA:</p>
+                <p>En caso de declaratoria de caducidad o de incumplimiento de las obligaciones que contrajo EL CONTRATISTA, podrá LA INSTITUCIÓN EDUCATIVA imponer una sanción pecuniaria la cual tendrá un monto del cien por ciento (100 %) del valor del contrato sin perjuicio de adelantar las acciones legales y administrativas pertinentes en caso de que las cuantías de los perjuicios ocasionados a la INSTITUCIÓN EDUCATIVA, superen el valor de la cláusula penal.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA OCTAVA. INTERVENTORÍA:</p>
+                <p>La interventoría de este contrato será ejercida por la persona que designe el ordenador del gasto de la institución educativa, mediante escrito adjunto al presente contrato en el anexo 2.</p>
+                <p class="paragrafo"><strong>PARÁGRAFO.</strong> El Interventor designado velará por el cumplimiento de las obligaciones contractuales pactadas y de las establecidas en el ordenamiento jurídico vigente.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA NOVENA. CESIÓN Y SUBCONTRATACIÓN:</p>
+                <p>EL CONTRATISTA no podrá ceder total ni parcialmente con otra persona natural o jurídica el presente contrato, sin el consentimiento previo y escrito de la INSTITUCIÓN EDUCATIVA.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA. VÍNCULO LEGAL:</p>
+                <p>LA INSTITUCIÓN EDUCATIVA no adquiere ningún vínculo o relación de carácter laboral o similar con EL CONTRATISTA, por lo tanto, ésta tendrá derecho al valor pactado en la Cláusula Tercera de este contrato y en ningún caso se pagará al CONTRATISTA suma alguna por otro concepto. EL CONTRATISTA prestará sus servicios de manera independiente y no tendrá con LA INSTITUCIÓN EDUCATIVA relación de subordinación alguna.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA PRIMERA. CAUSALES DE TERMINACIÓN DEL PRESENTE CONTRATO:</p>
+                <p>El presente contrato termina por las siguientes causales: a) La ejecución total del objeto del contrato; b) El cumplimiento del plazo estipulado; c) Por acuerdo mutuo entre las partes.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA SEGUNDA. VIGENCIA:</p>
+                <p>La vigencia del presente contrato será por el plazo pactado en la Cláusula Cuarta.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA TERCERA. PERFECCIONAMIENTO:</p>
+                <p>El presente contrato quedará perfeccionado con la firma de las partes, con lo cual se entiende que hay acuerdo sobre el objeto y la contraprestación.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA CUARTA. ENDOSO:</p>
+                <p>Para efectos del cumplimiento de los plazos de pago, las partes acuerdan que en ningún caso las cuentas de cobro o facturas electrónicas de venta que se generen a razón del recibo a satisfacción y la respectiva acta de terminación de contrato, en ningún caso serán objeto de negociación por medio de Factoring o cualquier tipo de negociación de que implique la transferencia del título valor a nombre de un tercero diferente al contratista que firma el presente contrato.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA QUINTA. AUTORIZACIÓN DE RECOLECCIÓN Y TRATAMIENTO DE DATOS:</p>
+                <p>En cumplimiento de la Ley 1581 de 2012 y el Decreto 1377 de 2013 EL CONTRATISTA manifiesta que ha sido notificado de la política de privacidad de la {entidad.get('nombre', '')} y los fines con los cuales se solicitan sus datos personales, que serán empleados para la ejecución del contrato y que autoriza el uso y verificación de los mismos.</p>
+                <p class="paragrafo"><strong>PARÁGRAFO.</strong> EL CONTRATISTA manifiesta que la información que ha suministrado es cierta, que no ha sido omitida ni alterada y es consciente de que la falsedad u omisión en la misma puede generarle consecuencias civiles y penales, así mismo, manifiesta que ha sido informado de sus derechos de conocer, acceder, actualizar, rectificar y suprimir los datos suministrados en las bases de datos de la {entidad.get('nombre', '')}.</p>
+            </div>
+
+            <div class="clausula">
+                <p class="clausula-titulo">CLÁUSULA DÉCIMA SEXTA. DOMICILIO:</p>
+                <p>Para todos los efectos legales derivados del presente contrato, se fija como domicilio contractual el Municipio de {entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}.</p>
+            </div>
+        </div>
+
+        {generar_firmas_dobles(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), representante_nombre, representante_cedula, entidad.get('nombre', ''), proveedor_nombre, proveedor_id)}
+
+        <div class="seccion texto-centrado">
+            <p>De conformidad con lo que antecede, en ejercicio de las facultades de que son titulares cada uno de los firmantes, suscriben este Contrato en la ciudad de {entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, el día {formato_fecha(proceso.get('fecha_inicio_contrato', ''))}.</p>
+        </div>
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 16: ANEXO 1 - ESPECIFICACIONES TÉCNICAS ====================
+def plantilla_anexo_especificaciones(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Anexo 1 Especificaciones - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ANEXO 1 - ESPECIFICACIONES TÉCNICAS', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <div class="seccion-titulo">CLÁUSULA PRIMERA. OBJETO:</div>
+            <p>En desarrollo del objeto contractual EL CONTRATISTA se obliga al {proceso.get('objeto_contrato', '')}, con las especificaciones técnicas y detalle de labores a realizar:</p>
+            <p>Las especificaciones técnicas se encuentran detalladas en las especificaciones de calidad del fabricante, conforme con las normas para cada producto garantizando su calidad e inocuidad y en general teniendo especial atención a los datos y especificaciones detalladas a continuación.</p>
+        </div>
+
+        <div class="seccion">
+            {generar_tabla_items(items)}
+        </div>
+
+        <div class="espaciado">
+            <p>Cordialmente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Contratante y Rector(a) - ' + entidad.get('nombre', ''))}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 17: ANEXO 2 - INTERVENTORÍA ====================
+def plantilla_anexo_interventoria(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    interventor_nombre = proceso.get('interventor_nombre', entidad.get('rector_nombre', ''))
+    interventor_cedula = proceso.get('interventor_cedula', entidad.get('rector_cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Anexo 2 Interventoría - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ANEXO 2 - INTERVENTORÍA', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p>Según Lo establecido en la <strong>CLÁUSULA OCTAVA. INTERVENTORÍA:</strong> La interventoría de este contrato será ejercida por la persona que designe el ordenador del gasto de la institución educativa, mediante escrito adjunto al presente contrato en el anexo 2, que para el presente contrato será ejercida directamente por el Rector <strong>{interventor_nombre}</strong> identificado con C.C. {interventor_cedula}.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Cordialmente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Contratante y Rector(a) - ' + entidad.get('nombre', ''))}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 18: ACTA DE INICIO ====================
+def plantilla_acta_inicio(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Acta de Inicio - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ACTA DE INICIO', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p><strong>Fecha de inicio contrato:</strong> {formato_fecha(proceso.get('fecha_inicio_contrato', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>El ordenador del gasto <strong>{entidad.get('rector_nombre', '')}</strong> de la {entidad.get('nombre', '')} y el contratista <strong>{representante_nombre}</strong>, dejamos constancia del inicio de las labores propias establecidas en el {proceso.get('objeto_contrato', '').upper()}, CONTRATO No. {proceso.get('numero_proceso', '')} y en constancia dejamos firma de la presente ACTA DE INICIO.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        {generar_firmas_dobles(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), representante_nombre, representante_cedula, entidad.get('nombre', ''), proveedor_nombre, proveedor_id)}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 19: ACTA DE FINALIZACIÓN ====================
+def plantilla_acta_finalizacion(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Acta de Finalización - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ACTA DE FINALIZACIÓN DE CONTRATO', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p><strong>Fecha de finalización contrato:</strong> {formato_fecha(proceso.get('fecha_fin_contrato', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>El ordenador del gasto <strong>{entidad.get('rector_nombre', '')}</strong> de la {entidad.get('nombre', '')} y el contratista <strong>{representante_nombre}</strong>, dejamos constancia de la finalización de las labores propias establecidas en el {proceso.get('objeto_contrato', '').upper()}, CONTRATO No. {proceso.get('numero_proceso', '')} y en constancia dejamos firma de la presente ACTA DE FINALIZACION DE CONTRATO.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        {generar_firmas_dobles(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), representante_nombre, representante_cedula, entidad.get('nombre', ''), proveedor_nombre, proveedor_id)}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 20: RECIBIDO A SATISFACCIÓN ====================
+def plantilla_recibo_satisfaccion(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Recibido a Satisfacción - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'RECIBIDO A SATISFACCIÓN', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p><strong>Fecha de recibido a satisfacción:</strong> {formato_fecha(proceso.get('fecha_fin_contrato', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>El ordenador del gasto <strong>{entidad.get('rector_nombre', '')}</strong> de la {entidad.get('nombre', '')}, en concordancia con el contrato de servicios detallado en la tabla descriptiva, dejo constancia que se recibió a satisfacción lo establecido en el objeto del contrato con las actividades propias establecidas en el {proceso.get('objeto_contrato', '').upper()}, CONTRATO No. {proceso.get('numero_proceso', '')} y en constancia de ello suscribe de la presente acta de RECIBO A SATISFACCION, para proceder al respectivo pago y cancelación del valor adeudado.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Contratante y Rector(a) - ' + entidad.get('nombre', ''))}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 21: ACTA DE LIQUIDACIÓN ====================
+def plantilla_acta_liquidacion(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Acta de Liquidación - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ACTA DE LIQUIDACIÓN', entidad.get('logo_entidad'))}
+        
+        {generar_caratula_contrato(proceso, entidad, proveedor)}
+
+        <div class="seccion">
+            <p><strong>Fecha de liquidación:</strong> {formato_fecha(proceso.get('fecha_fin_contrato', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>El ordenador del gasto <strong>{entidad.get('rector_nombre', '')}</strong> de la {entidad.get('nombre', '')}, en concordancia con el contrato de servicios detallado en la tabla descriptiva, dejo constancia que se recibió a satisfacción lo establecido en el objeto del contrato con las actividades propias establecidas en el {proceso.get('objeto_contrato', '').upper()}, CONTRATO No. {proceso.get('numero_proceso', '')} y en constancia de ello suscribo de la presente ACTA DE LIQUIDACION, para proceder al respectivo pago y cancelación del valor adeudado.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        {generar_firmas_dobles(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), representante_nombre, representante_cedula, entidad.get('nombre', ''), proveedor_nombre, proveedor_id)}
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 22: CERTIFICACIÓN DE EXPERIENCIA ====================
+def plantilla_certificacion_experiencia(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    proveedor_id = proveedor.get('identificacion', proveedor.get('cedula', ''))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Certificación de Experiencia - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'CERTIFICACIÓN DE EXPERIENCIA', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_cierre', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>Rector {entidad.get('rector_nombre', '')}</p>
+            <p>{entidad.get('nombre', '')}</p>
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Asunto:</strong> Certificación de experiencia en contratación pública</p>
+        </div>
+
+        <div class="seccion">
+            <p>Yo, <strong>{representante_nombre}</strong> identificado con C.C. {representante_cedula} en propietario y/o Representación legal de la empresa {proveedor_nombre}, certifico bajo la gravedad de juramento que tengo experiencia amplia y suficiente en la ejecución de contratos públicos con entidades gubernamentales de orden municipal y departamental, los cuales fueron exitosamente terminados con el cumplimiento al 100% de las obligaciones que en ellos se pactaron. Es de anotar que la presente certificación se emite en cumplimiento de lo establecido en el reglamento interno de contratación de la entidad que hace la solicitud para las compras y adquisiciones según lo establecido en el art.13 de la ley 715 de 2001. Con lo cual se cumple uno de los requisitos exigidos para realizar la calificación de los oferentes en los procesos de selección interna de proveedores, tal como lo especifica el manual de contratación de la entidad.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        <div class="firma-unica">
+            <div class="firma-linea">
+                <div class="firma-nombre">{representante_nombre}</div>
+                <div class="firma-cargo">C.C. {representante_cedula}</div>
+                <div class="firma-cargo">{proveedor_nombre}</div>
+            </div>
+        </div>
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 23: DECLARACIÓN NO INHABILIDADES ====================
+def plantilla_declaracion_inhabilidades(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Declaración No Inhabilidades - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'DECLARACIÓN DE NO ESTAR INCURSO EN INHABILIDADES NI INCOMPATIBILIDADES', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_cierre', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>Rector {entidad.get('rector_nombre', '')}</p>
+            <p>{entidad.get('nombre', '')}</p>
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Referencia:</strong> Certificación de inhabilidades e incompatibilidades.</p>
+            <p><strong>Asunto:</strong> Declaración De No Estar Incurso En Inhabilidades Ni Incompatibilidades</p>
+        </div>
+
+        <div class="seccion">
+            <p>Cordial saludo,</p>
+            <p><strong>{representante_nombre}</strong>, identificado con la C.C. {representante_cedula} obrando en calidad y a Nombre Propio, Declaro bajo la Gravedad de Juramento que ni yo en Nombre Propio, ni la Empresa y/o negocio que represento, nos encontramos incurso en ninguna de las causas de inhabilidad, incompatibilidad y prohibiciones establecidas en la Constitución Política, normas generales, especialmente las contenidas en los artículos 8 y 9 de la Ley 80 de 1993, para contratar con el estado. Así como las sanciones y causales de nulidad establecidas por transgresión a las mismas en los artículos 26 numeral 7, art.44 y art.52 del Estatuto Contractual ley 80 de 1993.</p>
+            <p>Declaro bajo la gravedad del juramento que ENTIENDO a cabalidad los riesgos que conlleva la firma del presente documento, que no me encuentro incurso en ninguna de ellas, ni mis socios, ni tampoco la sociedad y/o establecimientos de comercio que represento y que están a mi nombre.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        <div class="firma-unica">
+            <div class="firma-linea">
+                <div class="firma-nombre">{representante_nombre}</div>
+                <div class="firma-cargo">C.C. {representante_cedula}</div>
+                <div class="firma-cargo">{proveedor_nombre}</div>
+            </div>
+        </div>
+        
+    </body>
+    </html>
+    '''
+
+# ==================== PLANTILLA 24: ACEPTACIÓN DEL CONTRATO ====================
+def plantilla_aceptacion_contrato(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
+    proveedor_nombre = proveedor.get('razon_social', proveedor.get('nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')))
+    representante_nombre = proveedor.get('representante_legal_nombre', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', ''))
+    representante_cedula = proveedor.get('representante_legal_cedula', proveedor.get('cedula', ''))
+    
+    return f'''
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Aceptación del Contrato - {proceso.get('numero_proceso', '')}</title>
+        {CSS_ESTILOS}
+    </head>
+    <body>
+        {generar_encabezado(entidad, proceso.get('numero_proceso', ''), 'ACEPTACIÓN DEL CONTRATO', entidad.get('logo_entidad'))}
+        
+        <div class="seccion">
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}, {formato_fecha(proceso.get('fecha_cierre', ''))}</p>
+        </div>
+
+        <div class="seccion">
+            <p>Rector {entidad.get('rector_nombre', '')}</p>
+            <p>{entidad.get('nombre', '')}</p>
+            <p>{entidad.get('municipio', '')}, {entidad.get('departamento', 'Antioquia')}</p>
+        </div>
+
+        <div class="seccion">
+            <p><strong>Asunto:</strong> Aceptación del {proceso.get('objeto_contrato', '').upper()}</p>
+        </div>
+
+        <div class="seccion">
+            <p>Respetuoso saludo:</p>
+            <p>En atención a su oficio Comunicación de aceptación de oferta de fecha {formato_fecha(proceso.get('fecha_adjudicacion', ''))}, me permito comunicarle que estoy en capacidad de aceptar la contratación seleccionada para la cual hice presentación de oferta y así mismo cumplir con la exigencia contractual, para el objeto: "{proceso.get('objeto_contrato', '')}".</p>
+            <p>Manifiesto bajo la gravedad de juramento que no existe ningún tipo de inhabilidad o incompatibilidad de las previstas en la Ley, que impidan presentar propuesta y/o celebrar contratos con esta institución. Igualmente declaro que en caso de sobrevenir alguna inhabilidad, me haré responsable frente a la {entidad.get('nombre', '')} y ante terceros, por los perjuicios que se llegaren a ocasionar.</p>
+            <p>Señalo como dirección para efectos de esta Contratación es la que se encuentra registrada en el Rut que fue aportado al momento de la postulación del proceso.</p>
+        </div>
+
+        <div class="espaciado">
+            <p>Atentamente,</p>
+        </div>
+
+        <div class="firma-unica">
+            <div class="firma-linea">
+                <div class="firma-nombre">{representante_nombre}</div>
+                <div class="firma-cargo">C.C. {representante_cedula}</div>
+                <div class="firma-cargo">{proveedor_nombre}</div>
+            </div>
+        </div>
+        
+    </body>
+    </html>
+    '''
+
+# ==================== DICCIONARIO DE PLANTILLAS ====================
+PLANTILLAS = {
+    1: plantilla_estudios_previos,
+    2: plantilla_resolucion_apertura,
+    3: plantilla_invitacion_publica,
+    4: plantilla_acta_apertura,
+    5: plantilla_acta_evaluador,
+    6: plantilla_presupuesto_oficial,
+    7: plantilla_acta_recepcion,
+    8: plantilla_acta_cierre,
+    9: plantilla_informe_ofertas,
+    10: plantilla_evaluacion_resultados,
+    11: plantilla_acta_observaciones,
+    12: plantilla_respuesta_observaciones,
+    13: plantilla_resolucion_adjudicacion,
+    14: plantilla_comunicacion_aceptacion,
+    15: plantilla_contrato,
+    16: plantilla_anexo_especificaciones,
+    17: plantilla_anexo_interventoria,
+    18: plantilla_acta_inicio,
+    19: plantilla_acta_finalizacion,
+    20: plantilla_recibo_satisfaccion,
+    21: plantilla_acta_liquidacion,
+    22: plantilla_certificacion_experiencia,
+    23: plantilla_declaracion_inhabilidades,
+    24: plantilla_aceptacion_contrato,
+}
+
+def generar_html_formato(formato_id: int, proceso: Dict, entidad: Dict, proveedor: Dict = None, items: List[Dict] = None) -> str:
+    """Genera el HTML completo para un formato específico"""
+    plantilla = PLANTILLAS.get(formato_id)
+    if not plantilla:
+        raise ValueError(f"Formato {formato_id} no encontrado")
+    
+    return plantilla(proceso, entidad, proveedor or {}, items or [])
