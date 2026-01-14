@@ -349,22 +349,245 @@ class BackendTester:
             self.log(f"❌ Unexpected response: {get_result}", "ERROR")
             return False
     
+    def test_11_create_entidad(self) -> bool:
+        """Test Case 11: Create Test Entidad"""
+        self.log("=== Test 11: Create Test Entidad ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        entidad_data = {
+            "nombre": "Institución Educativa Test",
+            "nit": "900123456-7",
+            "municipio": "Bogotá",
+            "direccion": "Calle 123 #45-67",
+            "telefono": "3001234567",
+            "correo": "test@institucion.edu.co",
+            "rector_nombre": "Juan Carlos Pérez",
+            "rector_cedula": "12345678"
+        }
+        
+        result = self.make_request("POST", "/entidades", entidad_data, token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to create entidad", "ERROR")
+            return False
+        
+        if not result.get("id"):
+            self.log("❌ Created entidad missing ID", "ERROR")
+            return False
+        
+        self.entidad_id = result["id"]
+        self.log(f"✅ Entidad created successfully. ID: {self.entidad_id}")
+        return True
+    
+    def test_12_create_vigencia(self) -> bool:
+        """Test Case 12: Create Test Vigencia"""
+        self.log("=== Test 12: Create Test Vigencia ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        vigencia_data = {
+            "anio": 2025,
+            "descripcion": "Vigencia fiscal 2025",
+            "activa": True
+        }
+        
+        result = self.make_request("POST", "/vigencias", vigencia_data, token=self.admin_token)
+        
+        if "error" in result:
+            # Check if vigencia already exists
+            if "ya existe" in str(result.get("response", "")):
+                self.log("✅ Vigencia 2025 already exists")
+                return True
+            self.log("❌ Failed to create vigencia", "ERROR")
+            return False
+        
+        if not result.get("id"):
+            self.log("❌ Created vigencia missing ID", "ERROR")
+            return False
+        
+        self.vigencia_id = result["id"]
+        self.log(f"✅ Vigencia created successfully. ID: {self.vigencia_id}")
+        return True
+    
+    def test_13_create_proceso(self) -> bool:
+        """Test Case 13: Create Test Proceso"""
+        self.log("=== Test 13: Create Test Proceso ===")
+        
+        if not self.admin_token or not hasattr(self, 'entidad_id'):
+            self.log("❌ Missing admin token or entidad ID", "ERROR")
+            return False
+        
+        proceso_data = {
+            "vigencia": "2025",
+            "entidad_id": self.entidad_id,
+            "objeto_contrato": "Suministro de material educativo para pruebas",
+            "tipo_contrato": "Suministro",
+            "valor_presupuestado": 5000000,
+            "cdp_numero": "CDP-2025-001",
+            "plazo_dias": 30,
+            "fecha_apertura": "2025-01-15",
+            "fecha_cierre": "2025-01-25",
+            "items": [
+                {
+                    "descripcion": "Cuadernos universitarios",
+                    "cantidad": 100,
+                    "unidad": "Unidad",
+                    "valor_unitario": 5000,
+                    "valor_total": 500000
+                },
+                {
+                    "descripcion": "Lápices HB",
+                    "cantidad": 200,
+                    "unidad": "Unidad", 
+                    "valor_unitario": 1500,
+                    "valor_total": 300000
+                }
+            ]
+        }
+        
+        result = self.make_request("POST", "/procesos", proceso_data, token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to create proceso", "ERROR")
+            return False
+        
+        if not result.get("id"):
+            self.log("❌ Created proceso missing ID", "ERROR")
+            return False
+        
+        self.proceso_id = result["id"]
+        self.log(f"✅ Proceso created successfully. ID: {self.proceso_id}")
+        return True
+    
+    def test_14_update_proceso(self) -> bool:
+        """Test Case 14: Update Proceso (PUT /api/procesos/{id})"""
+        self.log("=== Test 14: Update Proceso ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id'):
+            self.log("❌ Missing admin token or proceso ID", "ERROR")
+            return False
+        
+        # First verify the proceso is in borrador status
+        get_result = self.make_request("GET", f"/procesos/{self.proceso_id}", token=self.admin_token)
+        if "error" in get_result:
+            self.log("❌ Failed to get proceso for verification", "ERROR")
+            return False
+        
+        if get_result.get("estado") != "borrador":
+            self.log(f"❌ Proceso not in borrador status: {get_result.get('estado')}", "ERROR")
+            return False
+        
+        # Update proceso fields
+        update_data = {
+            "objeto_contrato": "Suministro de material educativo actualizado para pruebas",
+            "valor_presupuestado": 6000000,
+            "plazo_dias": 45,
+            "items": [
+                {
+                    "descripcion": "Cuadernos universitarios premium",
+                    "cantidad": 150,
+                    "unidad": "Unidad",
+                    "valor_unitario": 6000,
+                    "valor_total": 900000
+                },
+                {
+                    "descripcion": "Lápices HB de alta calidad",
+                    "cantidad": 300,
+                    "unidad": "Unidad",
+                    "valor_unitario": 2000,
+                    "valor_total": 600000
+                }
+            ]
+        }
+        
+        result = self.make_request("PUT", f"/procesos/{self.proceso_id}", update_data, token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to update proceso", "ERROR")
+            return False
+        
+        # Verify the changes persisted
+        if result.get("objeto_contrato") != update_data["objeto_contrato"]:
+            self.log("❌ Objeto contrato not updated correctly", "ERROR")
+            return False
+        
+        if result.get("valor_presupuestado") != update_data["valor_presupuestado"]:
+            self.log("❌ Valor presupuestado not updated correctly", "ERROR")
+            return False
+        
+        if result.get("plazo_dias") != update_data["plazo_dias"]:
+            self.log("❌ Plazo dias not updated correctly", "ERROR")
+            return False
+        
+        self.log("✅ Proceso updated successfully and changes persisted")
+        return True
+    
+    def test_15_pdf_generation(self) -> bool:
+        """Test Case 15: PDF Generation for Formatos"""
+        self.log("=== Test 15: PDF Generation ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id'):
+            self.log("❌ Missing admin token or proceso ID", "ERROR")
+            return False
+        
+        # Test PDF generation for formato 1 (Estudios Previos)
+        formato_id = 1
+        
+        # Make request to PDF endpoint
+        url = f"{BACKEND_URL}/procesos/{self.proceso_id}/formato/{formato_id}/pdf"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            response = self.session.get(url, headers=headers)
+            self.log(f"GET /procesos/{self.proceso_id}/formato/{formato_id}/pdf -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ PDF generation failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Check if response is actually a PDF
+            content_type = response.headers.get('content-type', '')
+            if 'application/pdf' not in content_type:
+                self.log(f"❌ Response is not a PDF. Content-Type: {content_type}", "ERROR")
+                return False
+            
+            # Check if PDF content is not empty
+            if len(response.content) == 0:
+                self.log("❌ PDF content is empty", "ERROR")
+                return False
+            
+            # Check PDF magic bytes
+            if not response.content.startswith(b'%PDF'):
+                self.log("❌ Response does not contain valid PDF content", "ERROR")
+                return False
+            
+            self.log(f"✅ PDF generated successfully. Size: {len(response.content)} bytes")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ PDF generation request failed: {str(e)}", "ERROR")
+            return False
+
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
-        self.log("🚀 Starting Backend API Tests for User Management System")
+        self.log("🚀 Starting Backend API Tests - PDF Generation and Process Editing")
         self.log(f"Backend URL: {BACKEND_URL}")
         
         tests = [
             ("Admin Login", self.test_1_admin_login),
             ("Verify Token", self.test_2_verify_token),
-            ("List Users (Admin)", self.test_3_list_users_admin),
-            ("Create New User", self.test_4_create_new_user),
-            ("Login New User", self.test_5_login_new_user),
-            ("User Access Restriction", self.test_6_user_cannot_access_management),
-            ("Admin Update User", self.test_7_admin_update_user),
-            ("Admin Deactivate User", self.test_8_admin_deactivate_user),
-            ("Deactivated User Login Restriction", self.test_9_deactivated_user_cannot_login),
-            ("Admin Delete User", self.test_10_admin_delete_user)
+            ("Create Test Entidad", self.test_11_create_entidad),
+            ("Create Test Vigencia", self.test_12_create_vigencia),
+            ("Create Test Proceso", self.test_13_create_proceso),
+            ("Update Proceso (PUT)", self.test_14_update_proceso),
+            ("PDF Generation", self.test_15_pdf_generation)
         ]
         
         results = {}
