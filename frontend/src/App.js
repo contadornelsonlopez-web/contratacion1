@@ -1732,14 +1732,43 @@ const ProcesosModule = ({ api }) => {
         valor_presupuestado: parseFloat(formData.valor_presupuestado),
         plazo_dias: parseInt(formData.plazo_dias),
       };
-      await api.post("/procesos", data);
-      toast.success("Proceso creado exitosamente");
+      
+      if (editingProceso) {
+        // Editar proceso existente
+        await api.put(`/procesos/${editingProceso.id}`, data);
+        toast.success("Proceso actualizado exitosamente");
+      } else {
+        // Crear nuevo proceso
+        await api.post("/procesos", data);
+        toast.success("Proceso creado exitosamente");
+      }
       setDialogOpen(false);
+      setEditingProceso(null);
       resetForm();
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.detail || "Error al crear proceso");
+      toast.error(error.response?.data?.detail || "Error al guardar proceso");
     }
+  };
+
+  const handleEditProceso = (proceso) => {
+    setEditingProceso(proceso);
+    setFormData({
+      vigencia: proceso.vigencia || "",
+      entidad_id: proceso.entidad_id || "",
+      objeto_contrato: proceso.objeto_contrato || "",
+      tipo_contrato: proceso.tipo_contrato || "Suministro",
+      valor_presupuestado: proceso.valor_presupuestado?.toString() || "",
+      cdp_numero: proceso.cdp_numero || "",
+      plazo_dias: proceso.plazo_dias?.toString() || "",
+      fecha_apertura: proceso.fecha_apertura || "",
+      fecha_cierre: proceso.fecha_cierre || "",
+      rubro_presupuestal: proceso.rubro_presupuestal || "2.1.2.02.02.008 Otros bienes transportables",
+      fuente_recursos: proceso.fuente_recursos || "Gratuidad",
+      items: proceso.items || [],
+      ofertas: proceso.ofertas || [],
+    });
+    setDialogOpen(true);
   };
 
   const handleUpdateEstado = async (procesoId, nuevoEstado) => {
