@@ -2129,9 +2129,14 @@ const ProcesosModule = ({ api }) => {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button variant="outline" size="sm" onClick={() => handleVerFormatos(proceso)}>
-                        <FileText className="w-4 h-4 mr-1" /> 24 Formatos
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button variant="outline" size="sm" onClick={() => handleVerFormatos(proceso)}>
+                          <FileText className="w-4 h-4 mr-1" /> 24 Formatos
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => handleOpenEvaluacion(proceso)} title="Evaluar Ofertas">
+                          <CheckCircle className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                     <TableCell className="text-right">
                       <Select onValueChange={(v) => handleUpdateEstado(proceso.id, v)}>
