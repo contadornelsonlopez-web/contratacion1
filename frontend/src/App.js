@@ -186,7 +186,29 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout, user }) => {
         </Button>
       </div>
       
-      <nav className="flex-1 p-2">
+      {/* User Info */}
+      {!collapsed && user && (
+        <div className="px-4 py-3 border-b border-slate-700">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+              <span className="text-white font-bold">
+                {user.nombre?.charAt(0)}{user.apellido?.charAt(0)}
+              </span>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">
+                {user.nombre} {user.apellido}
+              </p>
+              <p className="text-xs text-slate-400 truncate">{user.email}</p>
+              <Badge variant={isAdmin ? "default" : "secondary"} className="mt-1 text-xs">
+                {isAdmin ? "Administrador" : "Usuario"}
+              </Badge>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      <nav className="flex-1 p-2 overflow-y-auto">
         {menuItems.map((item) => (
           <button
             key={item.id}
