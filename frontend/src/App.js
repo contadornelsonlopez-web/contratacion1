@@ -2171,23 +2171,30 @@ const ProcesosModule = ({ api }) => {
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Select onValueChange={(v) => handleUpdateEstado(proceso.id, v)}>
-                        <SelectTrigger className="w-[130px]">
-                          <SelectValue placeholder="Cambiar estado" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="borrador">Borrador</SelectItem>
-                          <SelectItem value="publicado">Publicado</SelectItem>
-                          <SelectItem value="en_evaluacion">En Evaluación</SelectItem>
-                          <SelectItem value="adjudicado">Adjudicado</SelectItem>
-                          <SelectItem value="en_ejecucion">En Ejecución</SelectItem>
-                          <SelectItem value="finalizado">Finalizado</SelectItem>
-                          <SelectItem value="liquidado">Liquidado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button variant="ghost" size="icon" onClick={() => handleDelete(proceso.id)}>
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
+                      <div className="flex items-center justify-end gap-1">
+                        {proceso.estado === "borrador" && (
+                          <Button variant="ghost" size="icon" onClick={() => handleEditProceso(proceso)} title="Editar proceso">
+                            <Edit className="w-4 h-4 text-blue-500" />
+                          </Button>
+                        )}
+                        <Select onValueChange={(v) => handleUpdateEstado(proceso.id, v)}>
+                          <SelectTrigger className="w-[130px]">
+                            <SelectValue placeholder="Cambiar estado" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="borrador">Borrador</SelectItem>
+                            <SelectItem value="publicado">Publicado</SelectItem>
+                            <SelectItem value="en_evaluacion">En Evaluación</SelectItem>
+                            <SelectItem value="adjudicado">Adjudicado</SelectItem>
+                            <SelectItem value="en_ejecucion">En Ejecución</SelectItem>
+                            <SelectItem value="finalizado">Finalizado</SelectItem>
+                            <SelectItem value="liquidado">Liquidado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button variant="ghost" size="icon" onClick={() => handleDelete(proceso.id)}>
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
