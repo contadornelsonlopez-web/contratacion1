@@ -649,8 +649,12 @@ class BackendTester:
 
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
-        self.log("🚀 Starting Backend API Tests - PDF Generation and Process Editing")
+        self.log("🚀 Starting Backend API Tests - PDF Generation with Headers and Footers")
         self.log(f"Backend URL: {BACKEND_URL}")
+        self.log("Testing PDF generation for formato 1 (Estudios Previos) with:")
+        self.log("  - Running header on every page (entity name, format title, process number)")
+        self.log("  - Page numbers in footer (format: 'Página X de Y')")
+        self.log("")
         
         tests = [
             ("Admin Login", self.test_1_admin_login),
