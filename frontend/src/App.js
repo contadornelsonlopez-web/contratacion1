@@ -165,6 +165,7 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
     { id: "proveedores", label: "Proveedores", icon: Users },
     { id: "entidades", label: "Entidades", icon: Building2 },
     { id: "procesos", label: "Procesos", icon: FileText },
+    { id: "plantillas", label: "Plantillas", icon: Code },
   ];
 
   return (
