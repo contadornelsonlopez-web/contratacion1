@@ -417,6 +417,20 @@ def generar_encabezado(entidad: Dict, numero_proceso: str, titulo_formato: str, 
     logo_html = f'<img src="{logo_entidad}" class="logo" alt="Logo">' if logo_entidad else ''
     
     return f'''
+    <!-- Encabezado running que se repite en cada página -->
+    <div class="encabezado-running">
+        <div class="logo-container">
+            {logo_html}
+            <div>
+                <h1>{entidad.get('nombre', '')}</h1>
+                <h2>{titulo_formato}</h2>
+                <div class="entidad-info">No. {numero_proceso}</div>
+            </div>
+            {logo_html}
+        </div>
+    </div>
+    
+    <!-- Encabezado principal de la primera página -->
     <div class="encabezado">
         <div class="logo-container">
             {logo_html}
