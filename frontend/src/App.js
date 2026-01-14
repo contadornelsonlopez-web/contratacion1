@@ -8,11 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
@@ -31,7 +30,8 @@ import {
   AlertTriangle,
   CheckCircle,
   Clock,
-  DollarSign
+  DollarSign,
+  UserPlus
 } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -77,8 +77,8 @@ const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const register = async (data) => {
-    const response = await axios.post(`${API}/auth/register`, data);
+  const setupAdmin = async (data) => {
+    const response = await axios.post(`${API}/auth/setup`, data);
     const { access_token, user: userData } = response.data;
     localStorage.setItem("token", access_token);
     setToken(access_token);
@@ -98,7 +98,7 @@ const AuthProvider = ({ children }) => {
   });
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading, authAxios, isAdmin: user?.role === "admin" }}>
+    <AuthContext.Provider value={{ user, token, login, setupAdmin, logout, loading, authAxios, isAdmin: user?.role === "admin" }}>
       {children}
     </AuthContext.Provider>
   );
@@ -132,12 +132,28 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login, user } = useAuth();
+  const [needsSetup, setNeedsSetup] = useState(false);
+  const [checkingSetup, setCheckingSetup] = useState(true);
+  const { login, setupAdmin, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (user) navigate("/dashboard");
   }, [user, navigate]);
+
+  useEffect(() => {
+    const checkSetup = async () => {
+      try {
+        const response = await axios.get(`${API}/auth/needs-setup`);
+        setNeedsSetup(response.data.needs_setup);
+      } catch (error) {
+        console.error("Error checking setup:", error);
+      } finally {
+        setCheckingSetup(false);
+      }
+    };
+    checkSetup();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -152,6 +168,18 @@ const LoginPage = () => {
       setIsLoading(false);
     }
   };
+
+  if (checkingSetup) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+
+  if (needsSetup) {
+    return <SetupPage onComplete={() => setNeedsSetup(false)} />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4">
@@ -195,11 +223,8 @@ const LoginPage = () => {
               {isLoading ? "Cargando..." : "Iniciar Sesión"}
             </Button>
           </form>
-          <div className="mt-4 text-center text-slate-400">
-            ¿No tienes cuenta?{" "}
-            <button onClick={() => navigate("/register")} className="text-blue-400 hover:underline" data-testid="goto-register">
-              Regístrate
-            </button>
+          <div className="mt-4 text-center text-slate-500 text-sm">
+            Contacte al administrador para obtener acceso
           </div>
         </CardContent>
       </Card>
@@ -207,8 +232,8 @@ const LoginPage = () => {
   );
 };
 
-// Register Page
-const RegisterPage = () => {
+// Setup Page (First Admin Creation)
+const SetupPage = ({ onComplete }) => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -216,22 +241,19 @@ const RegisterPage = () => {
     apellido: ""
   });
   const [isLoading, setIsLoading] = useState(false);
-  const { register, user } = useAuth();
+  const { setupAdmin } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (user) navigate("/dashboard");
-  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await register(formData);
-      toast.success("¡Registro exitoso!");
+      await setupAdmin(formData);
+      toast.success("¡Sistema configurado! Bienvenido Administrador");
+      onComplete();
       navigate("/dashboard");
     } catch (error) {
-      toast.error(error.response?.data?.detail || "Error al registrarse");
+      toast.error(error.response?.data?.detail || "Error al configurar");
     } finally {
       setIsLoading(false);
     }
@@ -241,11 +263,11 @@ const RegisterPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4">
       <Card className="w-full max-w-md bg-slate-800 border-slate-700">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center">
-            <FileText className="h-6 w-6 text-white" />
+          <div className="mx-auto mb-4 h-12 w-12 bg-amber-600 rounded-lg flex items-center justify-center">
+            <Shield className="h-6 w-6 text-white" />
           </div>
-          <CardTitle className="text-2xl text-white">Crear Cuenta</CardTitle>
-          <CardDescription className="text-slate-400">Regístrate para gestionar tus contratos</CardDescription>
+          <CardTitle className="text-2xl text-white">Configuración Inicial</CardTitle>
+          <CardDescription className="text-slate-400">Crea la cuenta de administrador del sistema</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -259,7 +281,7 @@ const RegisterPage = () => {
                   onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                   required
-                  data-testid="register-nombre"
+                  data-testid="setup-nombre"
                 />
               </div>
               <div className="space-y-2">
@@ -271,7 +293,7 @@ const RegisterPage = () => {
                   onChange={(e) => setFormData({ ...formData, apellido: e.target.value })}
                   className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                   required
-                  data-testid="register-apellido"
+                  data-testid="setup-apellido"
                 />
               </div>
             </div>
@@ -280,12 +302,12 @@ const RegisterPage = () => {
               <Input
                 id="email"
                 type="email"
-                placeholder="tu@email.com"
+                placeholder="admin@empresa.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                 required
-                data-testid="register-email"
+                data-testid="setup-email"
               />
             </div>
             <div className="space-y-2">
@@ -299,19 +321,13 @@ const RegisterPage = () => {
                 className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                 required
                 minLength={6}
-                data-testid="register-password"
+                data-testid="setup-password"
               />
             </div>
-            <Button type="submit" className="w-full bg-blue-600 hover:bg-blue-700" disabled={isLoading} data-testid="register-submit">
-              {isLoading ? "Cargando..." : "Crear Cuenta"}
+            <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700" disabled={isLoading} data-testid="setup-submit">
+              {isLoading ? "Configurando..." : "Crear Administrador"}
             </Button>
           </form>
-          <div className="mt-4 text-center text-slate-400">
-            ¿Ya tienes cuenta?{" "}
-            <button onClick={() => navigate("/login")} className="text-blue-400 hover:underline" data-testid="goto-login">
-              Inicia sesión
-            </button>
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -907,11 +923,153 @@ const ContratosPage = () => {
   );
 };
 
+// User Form Dialog (Admin creates users)
+const UserFormDialog = ({ onSave, onClose, open }) => {
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    nombre: "",
+    apellido: "",
+    role: "user"
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const { authAxios } = useAuth();
+
+  useEffect(() => {
+    if (open) {
+      setFormData({
+        email: "",
+        password: "",
+        nombre: "",
+        apellido: "",
+        role: "user"
+      });
+    }
+  }, [open]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await authAxios.post("/users", formData);
+      toast.success("Usuario creado exitosamente");
+      onSave();
+      onClose();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al crear usuario");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <UserPlus className="h-5 w-5" />
+            Nuevo Usuario
+          </DialogTitle>
+          <DialogDescription className="text-slate-400">
+            Crea una nueva cuenta de usuario en el sistema
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-slate-200">Nombre</Label>
+              <Input
+                value={formData.nombre}
+                onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white"
+                placeholder="Juan"
+                required
+                data-testid="new-user-nombre"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-slate-200">Apellido</Label>
+              <Input
+                value={formData.apellido}
+                onChange={(e) => setFormData({ ...formData, apellido: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white"
+                placeholder="Pérez"
+                required
+                data-testid="new-user-apellido"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-slate-200">Email</Label>
+            <Input
+              type="email"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              className="bg-slate-700 border-slate-600 text-white"
+              placeholder="usuario@empresa.com"
+              required
+              data-testid="new-user-email"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-slate-200">Contraseña</Label>
+            <Input
+              type="password"
+              value={formData.password}
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+              className="bg-slate-700 border-slate-600 text-white"
+              placeholder="••••••••"
+              required
+              minLength={6}
+              data-testid="new-user-password"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-slate-200">Rol</Label>
+            <Select value={formData.role} onValueChange={(v) => setFormData({ ...formData, role: v })}>
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white" data-testid="new-user-role">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-700 border-slate-600">
+                <SelectItem value="user" className="text-white">
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    Usuario
+                  </div>
+                </SelectItem>
+                <SelectItem value="admin" className="text-white">
+                  <div className="flex items-center gap-2">
+                    <Shield className="h-4 w-4" />
+                    Administrador
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} className="border-slate-600 text-slate-300 hover:bg-slate-700">
+              Cancelar
+            </Button>
+            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={isLoading} data-testid="new-user-submit">
+              {isLoading ? "Creando..." : "Crear Usuario"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 // Users Management Page (Admin Only)
 const UsuariosPage = () => {
   const { authAxios, user: currentUser } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   const fetchUsuarios = async () => {
     setLoading(true);
@@ -933,7 +1091,7 @@ const UsuariosPage = () => {
     const newRole = currentRole === "admin" ? "user" : "admin";
     try {
       await authAxios.put(`/users/${userId}/role?role=${newRole}`);
-      toast.success(`Rol actualizado a ${newRole}`);
+      toast.success(`Rol actualizado a ${newRole === 'admin' ? 'Administrador' : 'Usuario'}`);
       fetchUsuarios();
     } catch (error) {
       toast.error(error.response?.data?.detail || "Error al cambiar rol");
@@ -964,9 +1122,15 @@ const UsuariosPage = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-white">Gestión de Usuarios</h1>
-          <p className="text-slate-400 mt-1">Administra los usuarios del sistema</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white">Gestión de Usuarios</h1>
+            <p className="text-slate-400 mt-1">Administra los usuarios del sistema</p>
+          </div>
+          <Button onClick={() => setDialogOpen(true)} className="bg-blue-600 hover:bg-blue-700" data-testid="new-user-btn">
+            <UserPlus className="h-4 w-4 mr-2" />
+            Nuevo Usuario
+          </Button>
         </div>
 
         <Card className="bg-slate-800 border-slate-700">
@@ -1053,6 +1217,12 @@ const UsuariosPage = () => {
           </CardContent>
         </Card>
       </div>
+
+      <UserFormDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSave={fetchUsuarios}
+      />
     </Layout>
   );
 };
@@ -1064,7 +1234,6 @@ function App() {
         <Toaster richColors position="top-right" />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/dashboard"
             element={
