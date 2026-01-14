@@ -2111,7 +2111,9 @@ const ProcesosModule = ({ api }) => {
                 <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
                   Cancelar
                 </Button>
-                <Button type="submit">Crear Proceso</Button>
+                <Button type="submit">
+                  {editingProceso ? "Actualizar Proceso" : "Crear Proceso"}
+                </Button>
               </DialogFooter>
             </form>
           </DialogContent>
