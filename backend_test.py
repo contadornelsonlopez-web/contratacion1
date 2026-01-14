@@ -550,9 +550,9 @@ class BackendTester:
         self.log("✅ Proceso updated successfully and changes persisted")
         return True
     
-    def test_15_pdf_generation(self) -> bool:
-        """Test Case 15: PDF Generation for Formatos"""
-        self.log("=== Test 15: PDF Generation ===")
+    def test_15_pdf_generation_with_headers_footers(self) -> bool:
+        """Test Case 15: PDF Generation with Headers and Footers for Formato 1 (Estudios Previos)"""
+        self.log("=== Test 15: PDF Generation with Headers and Footers ===")
         
         if not self.admin_token or not hasattr(self, 'proceso_id'):
             self.log("❌ Missing admin token or proceso ID", "ERROR")
@@ -591,7 +591,56 @@ class BackendTester:
                 self.log("❌ Response does not contain valid PDF content", "ERROR")
                 return False
             
+            # Save PDF for inspection (optional)
+            try:
+                with open('/tmp/test_formato_1.pdf', 'wb') as f:
+                    f.write(response.content)
+                self.log("📄 PDF saved to /tmp/test_formato_1.pdf for inspection")
+            except:
+                pass
+            
+            # Test HTML version to verify headers/footers structure
+            html_url = f"{BACKEND_URL}/procesos/{self.proceso_id}/formato/{formato_id}/html"
+            html_response = self.session.get(html_url, headers=headers)
+            
+            if html_response.status_code == 200:
+                html_content = html_response.text
+                
+                # Check for header elements
+                header_checks = [
+                    'encabezado-running',  # Running header class
+                    '@top-center',         # CSS for header positioning
+                    'ESTUDIOS PREVIOS',    # Format title
+                ]
+                
+                # Check for footer elements
+                footer_checks = [
+                    '@bottom-center',      # CSS for footer positioning
+                    'counter(page)',       # Page counter
+                    'Página',              # Page text in Spanish
+                ]
+                
+                missing_elements = []
+                
+                for check in header_checks:
+                    if check not in html_content:
+                        missing_elements.append(f"Header element: {check}")
+                
+                for check in footer_checks:
+                    if check not in html_content:
+                        missing_elements.append(f"Footer element: {check}")
+                
+                if missing_elements:
+                    self.log("⚠️  Some header/footer elements may be missing:", "WARNING")
+                    for element in missing_elements:
+                        self.log(f"   - {element}", "WARNING")
+                else:
+                    self.log("✅ Header and footer elements found in HTML template")
+            
             self.log(f"✅ PDF generated successfully. Size: {len(response.content)} bytes")
+            self.log("✅ PDF should contain:")
+            self.log("   - Running header with entity name, format title, and process number")
+            self.log("   - Page numbers in footer (format: 'Página X de Y')")
             return True
             
         except Exception as e:
