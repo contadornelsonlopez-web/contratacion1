@@ -658,6 +658,78 @@ async def get_formato_detalle(proceso_id: str, formato_id: int, token: str = Dep
     
     return formato
 
+@api_router.get("/procesos/{proceso_id}/formato/{formato_id}/html", response_class=HTMLResponse)
+async def get_formato_html(proceso_id: str, formato_id: int, token: str = Depends(verify_token)):
+    """Genera el HTML renderizado de un formato específico para un proceso"""
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    if not proceso:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    
+    entidad = await db.entidades.find_one({"id": proceso['entidad_id']}, {"_id": 0})
+    if not entidad:
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    
+    # Obtener proveedor adjudicado si existe
+    proveedor = None
+    if proceso.get('proveedor_adjudicado_id'):
+        tipo = proceso.get('proveedor_adjudicado_tipo', 'natural')
+        if tipo == 'natural':
+            proveedor = await db.personas_naturales.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+        else:
+            proveedor = await db.personas_juridicas.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+    
+    items = proceso.get('items', [])
+    
+    html_content = generar_html_formato(formato_id, proceso, entidad, proveedor, items)
+    
+    return HTMLResponse(content=html_content)
+
+@api_router.get("/procesos/{proceso_id}/formato/{formato_id}/pdf")
+async def get_formato_pdf(proceso_id: str, formato_id: int, token: str = Depends(verify_token)):
+    """Genera el PDF de un formato específico para un proceso"""
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    if not proceso:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    
+    entidad = await db.entidades.find_one({"id": proceso['entidad_id']}, {"_id": 0})
+    if not entidad:
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    
+    # Obtener proveedor adjudicado si existe
+    proveedor = None
+    if proceso.get('proveedor_adjudicado_id'):
+        tipo = proceso.get('proveedor_adjudicado_tipo', 'natural')
+        if tipo == 'natural':
+            proveedor = await db.personas_naturales.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+        else:
+            proveedor = await db.personas_juridicas.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+    
+    items = proceso.get('items', [])
+    
+    # Generar HTML
+    html_content = generar_html_formato(formato_id, proceso, entidad, proveedor, items)
+    
+    # Convertir a PDF usando WeasyPrint
+    try:
+        from weasyprint import HTML
+        pdf_bytes = HTML(string=html_content).write_pdf()
+        
+        # Obtener nombre del formato
+        formato_info = next((f for f in FORMATOS_LISTA if f['id'] == formato_id), None)
+        nombre_formato = formato_info['codigo'] if formato_info else f"formato_{formato_id}"
+        filename = f"{nombre_formato}_{proceso.get('numero_proceso', 'proceso')}.pdf"
+        
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"'
+            }
+        )
+    except Exception as e:
+        logger.error(f"Error generando PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error generando PDF: {str(e)}")
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
