@@ -35,6 +35,39 @@ def formato_moneda(valor: float) -> str:
         return f"${int_part}"
     return f"${int_part},{dec_part}"
 
+def formato_cedula(valor: str) -> str:
+    """Formatea cédula con puntos: 12.345.678"""
+    if not valor:
+        return ""
+    import re
+    clean = re.sub(r'\D', '', str(valor))
+    # Agregar puntos cada 3 dígitos desde la derecha
+    result = ""
+    for i, digit in enumerate(reversed(clean)):
+        if i > 0 and i % 3 == 0:
+            result = "." + result
+        result = digit + result
+    return result
+
+def formato_nit(valor: str) -> str:
+    """Formatea NIT con puntos y dígito de verificación: 123.456.789-0"""
+    if not valor:
+        return ""
+    import re
+    clean = re.sub(r'\D', '', str(valor))
+    if len(clean) <= 1:
+        return clean
+    # El último dígito es el de verificación
+    main_part = clean[:-1]
+    verification = clean[-1]
+    # Formatear parte principal con puntos
+    formatted_main = ""
+    for i, digit in enumerate(reversed(main_part)):
+        if i > 0 and i % 3 == 0:
+            formatted_main = "." + formatted_main
+        formatted_main = digit + formatted_main
+    return f"{formatted_main}-{verification}"
+
 def numero_a_letras(numero: float) -> str:
     """Convierte número a letras (simplificado)"""
     unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE']
