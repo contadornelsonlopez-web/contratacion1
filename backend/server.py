@@ -275,6 +275,41 @@ async def get_all_users(current_user: dict = Depends(get_admin_user)):
     
     return result
 
+@api_router.post("/users", response_model=UserResponse)
+async def create_user(user_data: UserCreate, current_user: dict = Depends(get_admin_user)):
+    # Check if email already exists
+    existing_user = await db.users.find_one({"email": user_data.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="El email ya está registrado")
+    
+    # Validate role
+    if user_data.role not in [UserRole.ADMIN, UserRole.USER]:
+        raise HTTPException(status_code=400, detail="Rol inválido")
+    
+    # Create user
+    user_in_db = UserInDB(
+        email=user_data.email,
+        nombre=user_data.nombre,
+        apellido=user_data.apellido,
+        hashed_password=get_password_hash(user_data.password),
+        role=user_data.role
+    )
+    
+    user_dict = user_in_db.model_dump()
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    return UserResponse(
+        id=user_in_db.id,
+        email=user_in_db.email,
+        nombre=user_in_db.nombre,
+        apellido=user_in_db.apellido,
+        role=user_in_db.role,
+        created_at=user_in_db.created_at,
+        is_active=user_in_db.is_active
+    )
+
 @api_router.put("/users/{user_id}/role")
 async def update_user_role(user_id: str, role: str, current_user: dict = Depends(get_admin_user)):
     if role not in [UserRole.ADMIN, UserRole.USER]:
