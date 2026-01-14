@@ -1388,9 +1388,649 @@ export default function App() {
             {activeSection === "vigencias" && <VigenciasModule api={api} />}
             {activeSection === "proveedores" && <ProveedoresModule api={api} />}
             {activeSection === "entidades" && <EntidadesModule api={api} />}
+            {activeSection === "procesos" && <ProcesosModule api={api} />}
           </main>
         </div>
       </AuthContext.Provider>
     </>
   );
 }
+
+// ==================== PROCESOS MODULE ====================
+const ProcesosModule = ({ api }) => {
+  const [procesos, setProcesos] = useState([]);
+  const [entidades, setEntidades] = useState([]);
+  const [vigencias, setVigencias] = useState([]);
+  const [proveedoresNaturales, setProveedoresNaturales] = useState([]);
+  const [proveedoresJuridicos, setProveedoresJuridicos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formatosDialogOpen, setFormatosDialogOpen] = useState(false);
+  const [selectedProceso, setSelectedProceso] = useState(null);
+  const [formatoViewer, setFormatoViewer] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState({
+    vigencia: "",
+    entidad_id: "",
+    objeto_contrato: "",
+    tipo_contrato: "Suministro",
+    valor_presupuestado: "",
+    cdp_numero: "",
+    plazo_dias: "",
+    fecha_apertura: "",
+    fecha_cierre: "",
+    rubro_presupuestal: "2.1.2.02.02.008 Otros bienes transportables",
+    fuente_recursos: "Gratuidad",
+    items: [],
+  });
+  const [newItem, setNewItem] = useState({
+    descripcion: "",
+    cantidad: "",
+    unidad: "Unidad",
+    valor_unitario: "",
+  });
+
+  useEffect(() => {
+    if (api && typeof api.get === 'function') {
+      fetchData();
+    }
+  }, [api]);
+
+  const fetchData = async () => {
+    try {
+      const [procesosRes, entidadesRes, vigenciasRes, naturalesRes, juridicosRes] = await Promise.all([
+        api.get("/procesos"),
+        api.get("/entidades"),
+        api.get("/vigencias"),
+        api.get("/personas-naturales"),
+        api.get("/personas-juridicas"),
+      ]);
+      setProcesos(procesosRes.data);
+      setEntidades(entidadesRes.data);
+      setVigencias(vigenciasRes.data);
+      setProveedoresNaturales(naturalesRes.data);
+      setProveedoresJuridicos(juridicosRes.data);
+    } catch (error) {
+      toast.error("Error al cargar datos");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddItem = () => {
+    if (!newItem.descripcion || !newItem.cantidad || !newItem.valor_unitario) {
+      toast.error("Complete todos los campos del ítem");
+      return;
+    }
+    const item = {
+      ...newItem,
+      cantidad: parseInt(newItem.cantidad),
+      valor_unitario: parseFloat(newItem.valor_unitario),
+      valor_total: parseInt(newItem.cantidad) * parseFloat(newItem.valor_unitario),
+    };
+    setFormData({ ...formData, items: [...formData.items, item] });
+    setNewItem({ descripcion: "", cantidad: "", unidad: "Unidad", valor_unitario: "" });
+  };
+
+  const handleRemoveItem = (index) => {
+    const items = formData.items.filter((_, i) => i !== index);
+    setFormData({ ...formData, items });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!formData.vigencia || !formData.entidad_id) {
+      toast.error("Seleccione vigencia y entidad");
+      return;
+    }
+    try {
+      const data = {
+        ...formData,
+        valor_presupuestado: parseFloat(formData.valor_presupuestado),
+        plazo_dias: parseInt(formData.plazo_dias),
+      };
+      await api.post("/procesos", data);
+      toast.success("Proceso creado exitosamente");
+      setDialogOpen(false);
+      resetForm();
+      fetchData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al crear proceso");
+    }
+  };
+
+  const handleUpdateEstado = async (procesoId, nuevoEstado) => {
+    try {
+      await api.put(`/procesos/${procesoId}`, { estado: nuevoEstado });
+      toast.success(`Estado actualizado a: ${estadoLabels[nuevoEstado]}`);
+      fetchData();
+    } catch (error) {
+      toast.error("Error al actualizar estado");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("¿Está seguro de eliminar este proceso?")) {
+      try {
+        await api.delete(`/procesos/${id}`);
+        toast.success("Proceso eliminado");
+        fetchData();
+      } catch (error) {
+        toast.error("Error al eliminar proceso");
+      }
+    }
+  };
+
+  const handleVerFormatos = async (proceso) => {
+    setSelectedProceso(proceso);
+    setFormatosDialogOpen(true);
+  };
+
+  const handleVerFormato = async (formatoId) => {
+    try {
+      const response = await api.get(`/procesos/${selectedProceso.id}/formato/${formatoId}`);
+      setFormatoViewer(response.data);
+    } catch (error) {
+      toast.error("Error al cargar formato");
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      vigencia: "",
+      entidad_id: "",
+      objeto_contrato: "",
+      tipo_contrato: "Suministro",
+      valor_presupuestado: "",
+      cdp_numero: "",
+      plazo_dias: "",
+      fecha_apertura: "",
+      fecha_cierre: "",
+      rubro_presupuestal: "2.1.2.02.02.008 Otros bienes transportables",
+      fuente_recursos: "Gratuidad",
+      items: [],
+    });
+  };
+
+  const estadoColors = {
+    borrador: "bg-gray-500",
+    publicado: "bg-blue-500",
+    en_evaluacion: "bg-yellow-500",
+    adjudicado: "bg-purple-500",
+    en_ejecucion: "bg-orange-500",
+    finalizado: "bg-green-500",
+    liquidado: "bg-emerald-700",
+  };
+
+  const estadoLabels = {
+    borrador: "Borrador",
+    publicado: "Publicado",
+    en_evaluacion: "En Evaluación",
+    adjudicado: "Adjudicado",
+    en_ejecucion: "En Ejecución",
+    finalizado: "Finalizado",
+    liquidado: "Liquidado",
+  };
+
+  const filteredProcesos = procesos.filter(
+    (p) =>
+      p.numero_proceso?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      p.objeto_contrato?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
+  };
+
+  if (!api || typeof api.get !== 'function') {
+    return <div className="flex items-center justify-center h-64">Inicializando...</div>;
+  }
+
+  return (
+    <div className="space-y-6" data-testid="procesos-module">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">Procesos de Contratación</h1>
+          <p className="text-slate-600">Gestión de procesos y generación de los 24 formatos</p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+          <DialogTrigger asChild>
+            <Button data-testid="add-proceso-btn">
+              <Plus className="w-4 h-4 mr-2" /> Nuevo Proceso
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Nuevo Proceso de Contratación</DialogTitle>
+              <DialogDescription>Complete los datos del proceso</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label>Vigencia *</Label>
+                  <Select value={formData.vigencia} onValueChange={(v) => setFormData({ ...formData, vigencia: v })}>
+                    <SelectTrigger><SelectValue placeholder="Seleccionar año" /></SelectTrigger>
+                    <SelectContent>
+                      {vigencias.map((v) => (
+                        <SelectItem key={v.id} value={v.anio.toString()}>{v.anio}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2 col-span-2">
+                  <Label>Entidad *</Label>
+                  <Select value={formData.entidad_id} onValueChange={(v) => setFormData({ ...formData, entidad_id: v })}>
+                    <SelectTrigger><SelectValue placeholder="Seleccionar entidad" /></SelectTrigger>
+                    <SelectContent>
+                      {entidades.map((e) => (
+                        <SelectItem key={e.id} value={e.id}>{e.nombre}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="col-span-3 space-y-2">
+                  <Label>Objeto del Contrato *</Label>
+                  <Textarea
+                    value={formData.objeto_contrato}
+                    onChange={(e) => setFormData({ ...formData, objeto_contrato: e.target.value })}
+                    placeholder="Descripción del objeto a contratar"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Tipo de Contrato</Label>
+                  <Select value={formData.tipo_contrato} onValueChange={(v) => setFormData({ ...formData, tipo_contrato: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Suministro">Suministro</SelectItem>
+                      <SelectItem value="Prestación de servicios">Prestación de servicios</SelectItem>
+                      <SelectItem value="Compraventa">Compraventa</SelectItem>
+                      <SelectItem value="Obra">Obra</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Valor Presupuestado *</Label>
+                  <Input
+                    type="number"
+                    value={formData.valor_presupuestado}
+                    onChange={(e) => setFormData({ ...formData, valor_presupuestado: e.target.value })}
+                    placeholder="0"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>CDP Número *</Label>
+                  <Input
+                    value={formData.cdp_numero}
+                    onChange={(e) => setFormData({ ...formData, cdp_numero: e.target.value })}
+                    placeholder="Número de CDP"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Plazo (días) *</Label>
+                  <Input
+                    type="number"
+                    value={formData.plazo_dias}
+                    onChange={(e) => setFormData({ ...formData, plazo_dias: e.target.value })}
+                    placeholder="30"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Fecha Apertura *</Label>
+                  <Input
+                    type="date"
+                    value={formData.fecha_apertura}
+                    onChange={(e) => setFormData({ ...formData, fecha_apertura: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Fecha Cierre *</Label>
+                  <Input
+                    type="date"
+                    value={formData.fecha_cierre}
+                    onChange={(e) => setFormData({ ...formData, fecha_cierre: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Rubro Presupuestal</Label>
+                  <Input
+                    value={formData.rubro_presupuestal}
+                    onChange={(e) => setFormData({ ...formData, rubro_presupuestal: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Fuente de Recursos</Label>
+                  <Select value={formData.fuente_recursos} onValueChange={(v) => setFormData({ ...formData, fuente_recursos: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Gratuidad">Gratuidad</SelectItem>
+                      <SelectItem value="SGP">SGP</SelectItem>
+                      <SelectItem value="Recursos propios">Recursos propios</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <Separator />
+              <div>
+                <Label className="text-lg font-semibold">Ítems de Cotización</Label>
+                <div className="grid grid-cols-5 gap-2 mt-2">
+                  <Input
+                    placeholder="Descripción"
+                    value={newItem.descripcion}
+                    onChange={(e) => setNewItem({ ...newItem, descripcion: e.target.value })}
+                  />
+                  <Input
+                    type="number"
+                    placeholder="Cantidad"
+                    value={newItem.cantidad}
+                    onChange={(e) => setNewItem({ ...newItem, cantidad: e.target.value })}
+                  />
+                  <Select value={newItem.unidad} onValueChange={(v) => setNewItem({ ...newItem, unidad: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Unidad">Unidad</SelectItem>
+                      <SelectItem value="Caja">Caja</SelectItem>
+                      <SelectItem value="Paquete">Paquete</SelectItem>
+                      <SelectItem value="Resma">Resma</SelectItem>
+                      <SelectItem value="Galón">Galón</SelectItem>
+                      <SelectItem value="Metro">Metro</SelectItem>
+                      <SelectItem value="Kilo">Kilo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    type="number"
+                    placeholder="Valor unitario"
+                    value={newItem.valor_unitario}
+                    onChange={(e) => setNewItem({ ...newItem, valor_unitario: e.target.value })}
+                  />
+                  <Button type="button" onClick={handleAddItem} variant="outline">
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+                {formData.items.length > 0 && (
+                  <Table className="mt-4">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Descripción</TableHead>
+                        <TableHead>Cantidad</TableHead>
+                        <TableHead>Unidad</TableHead>
+                        <TableHead>V. Unitario</TableHead>
+                        <TableHead>V. Total</TableHead>
+                        <TableHead></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {formData.items.map((item, index) => (
+                        <TableRow key={index}>
+                          <TableCell>{item.descripcion}</TableCell>
+                          <TableCell>{item.cantidad}</TableCell>
+                          <TableCell>{item.unidad}</TableCell>
+                          <TableCell>{formatCurrency(item.valor_unitario)}</TableCell>
+                          <TableCell>{formatCurrency(item.valor_total)}</TableCell>
+                          <TableCell>
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveItem(index)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-right font-bold">Total:</TableCell>
+                        <TableCell className="font-bold">
+                          {formatCurrency(formData.items.reduce((sum, item) => sum + item.valor_total, 0))}
+                        </TableCell>
+                        <TableCell></TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                )}
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => { setDialogOpen(false); resetForm(); }}>
+                  Cancelar
+                </Button>
+                <Button type="submit">Crear Proceso</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-4">
+            <Search className="w-5 h-5 text-slate-400" />
+            <Input
+              placeholder="Buscar por número o objeto..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-sm"
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="text-center py-8">Cargando...</div>
+          ) : filteredProcesos.length === 0 ? (
+            <div className="text-center py-8 text-slate-500">
+              {searchTerm ? "No se encontraron procesos" : "No hay procesos registrados"}
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Número</TableHead>
+                  <TableHead>Vigencia</TableHead>
+                  <TableHead>Objeto</TableHead>
+                  <TableHead>Valor</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Formatos</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredProcesos.map((proceso) => (
+                  <TableRow key={proceso.id}>
+                    <TableCell className="font-medium">{proceso.numero_proceso}</TableCell>
+                    <TableCell>{proceso.vigencia}</TableCell>
+                    <TableCell className="max-w-xs truncate">{proceso.objeto_contrato}</TableCell>
+                    <TableCell>{formatCurrency(proceso.valor_presupuestado)}</TableCell>
+                    <TableCell>
+                      <Badge className={`${estadoColors[proceso.estado]} text-white`}>
+                        {estadoLabels[proceso.estado]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Button variant="outline" size="sm" onClick={() => handleVerFormatos(proceso)}>
+                        <FileText className="w-4 h-4 mr-1" /> 24 Formatos
+                      </Button>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Select onValueChange={(v) => handleUpdateEstado(proceso.id, v)}>
+                        <SelectTrigger className="w-[130px]">
+                          <SelectValue placeholder="Cambiar estado" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="borrador">Borrador</SelectItem>
+                          <SelectItem value="publicado">Publicado</SelectItem>
+                          <SelectItem value="en_evaluacion">En Evaluación</SelectItem>
+                          <SelectItem value="adjudicado">Adjudicado</SelectItem>
+                          <SelectItem value="en_ejecucion">En Ejecución</SelectItem>
+                          <SelectItem value="finalizado">Finalizado</SelectItem>
+                          <SelectItem value="liquidado">Liquidado</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(proceso.id)}>
+                        <Trash2 className="w-4 h-4 text-red-500" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Dialog para ver los 24 formatos */}
+      <Dialog open={formatosDialogOpen} onOpenChange={setFormatosDialogOpen}>
+        <DialogContent className="max-w-6xl max-h-[90vh]">
+          <DialogHeader>
+            <DialogTitle>Formatos del Proceso {selectedProceso?.numero_proceso}</DialogTitle>
+            <DialogDescription>{selectedProceso?.objeto_contrato}</DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <h3 className="font-semibold mb-2">24 Formatos Disponibles</h3>
+              <ScrollArea className="h-[500px] border rounded-lg p-2">
+                <FormatosLista 
+                  api={api} 
+                  procesoId={selectedProceso?.id} 
+                  estado={selectedProceso?.estado}
+                  onSelectFormato={handleVerFormato}
+                />
+              </ScrollArea>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-2">Vista Previa</h3>
+              <ScrollArea className="h-[500px] border rounded-lg p-4 bg-white">
+                {formatoViewer ? (
+                  <FormatoViewer formato={formatoViewer} />
+                ) : (
+                  <div className="text-center text-slate-400 py-20">
+                    Seleccione un formato para ver su contenido
+                  </div>
+                )}
+              </ScrollArea>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Componente para listar los 24 formatos
+const FormatosLista = ({ api, procesoId, estado, onSelectFormato }) => {
+  const [formatos, setFormatos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (procesoId && api) {
+      fetchFormatos();
+    }
+  }, [procesoId, api]);
+
+  const fetchFormatos = async () => {
+    try {
+      const response = await api.get(`/procesos/${procesoId}/formatos`);
+      setFormatos(response.data.formatos || []);
+    } catch (error) {
+      console.error("Error fetching formatos:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <div className="text-center py-4">Cargando formatos...</div>;
+
+  return (
+    <div className="space-y-1">
+      {formatos.map((formato) => (
+        <button
+          key={formato.id}
+          onClick={() => formato.disponible && onSelectFormato(formato.id)}
+          disabled={!formato.disponible}
+          className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors
+            ${formato.disponible 
+              ? 'hover:bg-blue-50 cursor-pointer' 
+              : 'opacity-50 cursor-not-allowed bg-slate-50'}`}
+        >
+          <div className="flex items-center gap-2">
+            <span className="w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
+              {formato.id}
+            </span>
+            <span className="text-sm">{formato.nombre}</span>
+          </div>
+          {formato.disponible ? (
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          ) : (
+            <Clock className="w-4 h-4 text-slate-300" />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+// Componente para visualizar un formato
+const FormatoViewer = ({ formato }) => {
+  if (!formato || !formato.contenido) {
+    return <div className="text-center text-slate-400">Sin contenido</div>;
+  }
+
+  const { titulo, contenido } = formato;
+
+  const renderValue = (value, depth = 0) => {
+    if (value === null || value === undefined) return null;
+    
+    if (Array.isArray(value)) {
+      return (
+        <ul className="list-disc list-inside ml-4 space-y-1">
+          {value.map((item, i) => (
+            <li key={i} className="text-sm">
+              {typeof item === 'object' ? renderObject(item) : item}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+    
+    if (typeof value === 'object') {
+      return renderObject(value);
+    }
+    
+    return <span className="text-slate-700">{value}</span>;
+  };
+
+  const renderObject = (obj) => {
+    return (
+      <div className="space-y-1">
+        {Object.entries(obj).map(([key, value]) => (
+          <div key={key}>
+            <span className="text-slate-500 text-sm capitalize">{key.replace(/_/g, ' ')}: </span>
+            {renderValue(value)}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold text-center border-b pb-2">{titulo}</h2>
+      <div className="space-y-4">
+        {Object.entries(contenido).map(([key, value]) => (
+          <div key={key} className="border-b pb-2">
+            <h4 className="font-semibold text-blue-700 capitalize mb-1">
+              {key.replace(/_/g, ' ')}
+            </h4>
+            {renderValue(value)}
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-end gap-2 pt-4 border-t">
+        <Button variant="outline" size="sm" onClick={() => window.print()}>
+          <Download className="w-4 h-4 mr-1" /> Imprimir
+        </Button>
+      </div>
+    </div>
+  );
+};
