@@ -1136,6 +1136,29 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+@app.on_event("startup")
+async def startup_event():
+    """Initialize admin user on startup if no users exist"""
+    try:
+        count = await db.usuarios.count_documents({})
+        if count == 0:
+            admin_user = Usuario(
+                email="gerencia@afinsas",
+                password=hash_password("98564132"),
+                nombre="Administrador",
+                apellido="Sistema",
+                rol="admin"
+            )
+            doc = admin_user.model_dump()
+            doc['created_at'] = doc['created_at'].isoformat()
+            doc['updated_at'] = doc['updated_at'].isoformat()
+            await db.usuarios.insert_one(doc)
+            logger.info("Usuario administrador creado: gerencia@afinsas")
+        else:
+            logger.info(f"Sistema iniciado con {count} usuarios existentes")
+    except Exception as e:
+        logger.error(f"Error al inicializar usuario admin: {e}")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
