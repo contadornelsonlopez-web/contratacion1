@@ -776,7 +776,7 @@ const PersonasNaturalesSection = ({ api }) => {
                 <TableRow key={persona.id}>
                   <TableCell className="font-medium">{persona.nombres}</TableCell>
                   <TableCell>{persona.apellidos}</TableCell>
-                  <TableCell>{persona.cedula}</TableCell>
+                  <TableCell>{formatCedula(persona.cedula)}</TableCell>
                   <TableCell>{persona.telefono}</TableCell>
                   <TableCell>{persona.correo}</TableCell>
                   <TableCell className="text-right">
