@@ -1388,11 +1388,11 @@ const EntidadesModule = ({ api }) => {
                       )}
                     </TableCell>
                     <TableCell className="font-medium">{entidad.nombre}</TableCell>
-                    <TableCell>{entidad.nit}</TableCell>
+                    <TableCell>{formatNIT(entidad.nit)}</TableCell>
                     <TableCell>{entidad.municipio}</TableCell>
                     <TableCell>
                       <div>{entidad.rector_nombre}</div>
-                      <div className="text-xs text-slate-500">C.C. {entidad.rector_cedula}</div>
+                      <div className="text-xs text-slate-500">C.C. {formatCedula(entidad.rector_cedula)}</div>
                     </TableCell>
                     <TableCell>{entidad.correo}</TableCell>
                     <TableCell className="text-right">
