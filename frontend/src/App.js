@@ -51,6 +51,9 @@ import Editor from "@monaco-editor/react";
 // This avoids Mixed Content issues in the Emergent preview environment
 const API_BASE = '/api';
 
+// Logo de AFINSAS
+const LOGO_AFINSAS = "https://customer-assets.emergentagent.com/job_vendor-setup-1/artifacts/u2goihce_logo%20afinsas.png";
+
 console.log('API Base URL:', API_BASE);
 
 // ==================== UTILIDADES DE FORMATO ====================
