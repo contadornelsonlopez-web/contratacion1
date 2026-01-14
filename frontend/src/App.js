@@ -700,9 +700,9 @@ const PersonasNaturalesSection = ({ api }) => {
                   <div className="space-y-2">
                     <Label>Cédula *</Label>
                     <Input
-                      value={formData.cedula}
-                      onChange={(e) => setFormData({ ...formData, cedula: e.target.value })}
-                      placeholder="00.000.000"
+                      value={formatCedula(formData.cedula)}
+                      onChange={(e) => setFormData({ ...formData, cedula: cleanNumber(e.target.value) })}
+                      placeholder="12.345.678"
                       required
                       data-testid="natural-cedula"
                     />
