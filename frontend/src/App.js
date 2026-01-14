@@ -1851,27 +1851,43 @@ const ProcesosModule = ({ api }) => {
         responseType: 'blob'
       });
       
-      // Crear URL y descargar
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
+      // Crear blob con tipo correcto
+      const blob = new Blob([response.data], { type: 'application/pdf' });
       
       // Obtener nombre del archivo del header o usar uno por defecto
       const contentDisposition = response.headers['content-disposition'];
-      let filename = `formato_${formatoId}.pdf`;
+      let filename = `formato_${formatoId}_${selectedProceso.numero_proceso || 'proceso'}.pdf`;
       if (contentDisposition) {
         const filenameMatch = contentDisposition.match(/filename="(.+)"/);
         if (filenameMatch) filename = filenameMatch[1];
       }
       
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      // Crear URL y descargar - método compatible con más navegadores
+      const url = window.URL.createObjectURL(blob);
+      
+      // Intentar usar el método de descarga nativo si está disponible
+      if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+        // Para IE
+        window.navigator.msSaveOrOpenBlob(blob, filename);
+      } else {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        
+        // Limpiar después de un pequeño delay
+        setTimeout(() => {
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+        }, 100);
+      }
+      
       toast.success("PDF descargado exitosamente");
     } catch (error) {
-      toast.error("Error al descargar PDF");
+      console.error("Error descargando PDF:", error);
+      toast.error("Error al descargar PDF: " + (error.response?.data?.detail || error.message));
     }
   };
 
