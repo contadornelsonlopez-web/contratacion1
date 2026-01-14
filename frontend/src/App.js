@@ -18,6 +18,16 @@ import {
   Upload,
   Image,
   LayoutDashboard,
+  FileText,
+  Eye,
+  Download,
+  ChevronRight,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Play,
+  Flag,
+  FileCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +38,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 // Use relative URLs for API calls (works when frontend and backend share same domain)
 // This avoids Mixed Content issues in the Emergent preview environment
