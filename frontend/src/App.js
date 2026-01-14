@@ -932,9 +932,9 @@ const PersonasJuridicasSection = ({ api }) => {
                   <div className="space-y-2">
                     <Label>Identificación (NIT) *</Label>
                     <Input
-                      value={formData.identificacion}
-                      onChange={(e) => setFormData({ ...formData, identificacion: e.target.value })}
-                      placeholder="000.000.000-0"
+                      value={formatNIT(formData.identificacion)}
+                      onChange={(e) => setFormData({ ...formData, identificacion: cleanNumber(e.target.value) })}
+                      placeholder="123.456.789-0"
                       required
                       data-testid="juridica-identificacion"
                     />
