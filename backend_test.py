@@ -338,15 +338,15 @@ class BackendTester:
         get_result = self.make_request("GET", f"/usuarios/{self.created_user_id}", 
                                      token=self.admin_token, expected_status=404)
         
-        # Check if we got 404 status (which means user was correctly deleted)
-        if get_result.get("error") and "Status 404" in str(get_result.get("error")):
+        # If we got the expected 404 status, the result will contain the error detail
+        if "detail" in get_result and "no encontrado" in get_result["detail"]:
             self.log("✅ User deleted successfully")
             return True
-        elif "error" in get_result:
-            self.log(f"❌ Expected 404, but got different error: {get_result}", "ERROR")
-            return False
+        elif get_result.get("error") and "Status 404" in str(get_result.get("error")):
+            self.log("✅ User deleted successfully")
+            return True
         else:
-            self.log("❌ User still exists after deletion", "ERROR")
+            self.log(f"❌ Unexpected response: {get_result}", "ERROR")
             return False
     
     def run_all_tests(self) -> Dict[str, bool]:
