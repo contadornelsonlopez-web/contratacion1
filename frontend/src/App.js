@@ -1274,9 +1274,9 @@ const EntidadesModule = ({ api }) => {
                 <div className="space-y-2">
                   <Label>Cédula del Rector *</Label>
                   <Input
-                    value={formData.rector_cedula}
-                    onChange={(e) => setFormData({ ...formData, rector_cedula: e.target.value })}
-                    placeholder="00.000.000"
+                    value={formatCedula(formData.rector_cedula)}
+                    onChange={(e) => setFormData({ ...formData, rector_cedula: cleanNumber(e.target.value) })}
+                    placeholder="12.345.678"
                     required
                     data-testid="entidad-rector-cedula"
                   />
