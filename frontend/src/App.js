@@ -1394,6 +1394,7 @@ export default function App() {
             {activeSection === "proveedores" && <ProveedoresModule api={api} />}
             {activeSection === "entidades" && <EntidadesModule api={api} />}
             {activeSection === "procesos" && <ProcesosModule api={api} />}
+            {activeSection === "plantillas" && <PlantillasModule api={api} />}
           </main>
         </div>
       </AuthContext.Provider>
