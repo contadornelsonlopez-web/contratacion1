@@ -217,6 +217,44 @@ def serialize_doc(doc):
         doc['updated_at'] = datetime.fromisoformat(doc['updated_at'])
     return doc
 
+# ==================== USER MODELS ====================
+
+class Usuario(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    password: str  # Hashed
+    nombre: str
+    apellido: str
+    rol: str = "usuario"  # "admin" o "usuario"
+    activo: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UsuarioCreate(BaseModel):
+    email: str
+    password: str
+    nombre: str
+    apellido: str
+    rol: str = "usuario"
+
+class UsuarioUpdate(BaseModel):
+    email: Optional[str] = None
+    nombre: Optional[str] = None
+    apellido: Optional[str] = None
+    rol: Optional[str] = None
+    activo: Optional[bool] = None
+    password: Optional[str] = None  # If provided, will be hashed
+
+class UsuarioResponse(BaseModel):
+    id: str
+    email: str
+    nombre: str
+    apellido: str
+    rol: str
+    activo: bool
+    created_at: datetime
+
 # ==================== AUTH ENDPOINTS ====================
 
 class LoginRequest(BaseModel):
@@ -226,24 +264,183 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     message: str
     token: str
-    username: str
+    user: dict
 
-@api_router.post("/auth/login", response_model=LoginResponse)
+@api_router.post("/auth/login")
 async def login(request: LoginRequest):
-    if request.username == VALID_USERNAME and request.password == VALID_PASSWORD:
-        return LoginResponse(
-            message="Login exitoso",
-            token=VALID_TOKEN,
-            username=request.username
+    # Find user by email
+    user = await db.usuarios.find_one({"email": request.username}, {"_id": 0})
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales inválidas"
         )
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Credenciales inválidas"
-    )
+    
+    # Verify password
+    if not verify_password(request.password, user.get("password", "")):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales inválidas"
+        )
+    
+    # Check if user is active
+    if not user.get("activo", True):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Usuario desactivado. Contacte al administrador."
+        )
+    
+    # Generate token
+    token = secrets.token_urlsafe(32)
+    active_tokens[token] = user["id"]
+    
+    # Return user info without password
+    user_response = {
+        "id": user["id"],
+        "email": user["email"],
+        "nombre": user["nombre"],
+        "apellido": user["apellido"],
+        "rol": user["rol"],
+        "activo": user["activo"]
+    }
+    
+    return {
+        "message": "Login exitoso",
+        "token": token,
+        "user": user_response
+    }
+
+@api_router.post("/auth/logout")
+async def logout(authorization: Optional[str] = Header(None)):
+    """Logout user and invalidate token"""
+    if authorization:
+        token = authorization.replace("Bearer ", "") if authorization.startswith("Bearer ") else authorization
+        if token in active_tokens:
+            del active_tokens[token]
+    return {"message": "Sesión cerrada exitosamente"}
 
 @api_router.get("/auth/verify")
-async def verify_auth(token: str = Depends(verify_token)):
-    return {"authenticated": True}
+async def verify_auth(authorization: Optional[str] = Header(None)):
+    user = await get_current_user(authorization)
+    return {"authenticated": True, "user": user}
+
+@api_router.get("/auth/me")
+async def get_me(authorization: Optional[str] = Header(None)):
+    """Get current user profile"""
+    user = await get_current_user(authorization)
+    return user
+
+# ==================== USUARIOS ENDPOINTS (ADMIN ONLY) ====================
+
+@api_router.post("/usuarios", response_model=UsuarioResponse)
+async def create_usuario(usuario_data: UsuarioCreate, admin: dict = Depends(require_admin)):
+    """Create a new user (admin only)"""
+    # Check if email already exists
+    existing = await db.usuarios.find_one({"email": usuario_data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail=f"Ya existe un usuario con el email {usuario_data.email}")
+    
+    # Create user with hashed password
+    usuario = Usuario(
+        email=usuario_data.email,
+        password=hash_password(usuario_data.password),
+        nombre=usuario_data.nombre,
+        apellido=usuario_data.apellido,
+        rol=usuario_data.rol
+    )
+    
+    doc = usuario.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.usuarios.insert_one(doc)
+    
+    # Return without password
+    return UsuarioResponse(
+        id=usuario.id,
+        email=usuario.email,
+        nombre=usuario.nombre,
+        apellido=usuario.apellido,
+        rol=usuario.rol,
+        activo=usuario.activo,
+        created_at=usuario.created_at
+    )
+
+@api_router.get("/usuarios", response_model=List[UsuarioResponse])
+async def get_usuarios(admin: dict = Depends(require_admin)):
+    """Get all users (admin only)"""
+    usuarios = await db.usuarios.find({}, {"_id": 0, "password": 0}).to_list(1000)
+    return usuarios
+
+@api_router.get("/usuarios/{usuario_id}", response_model=UsuarioResponse)
+async def get_usuario(usuario_id: str, admin: dict = Depends(require_admin)):
+    """Get a specific user (admin only)"""
+    usuario = await db.usuarios.find_one({"id": usuario_id}, {"_id": 0, "password": 0})
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    return usuario
+
+@api_router.put("/usuarios/{usuario_id}", response_model=UsuarioResponse)
+async def update_usuario(usuario_id: str, usuario_data: UsuarioUpdate, admin: dict = Depends(require_admin)):
+    """Update a user (admin only)"""
+    update_data = {k: v for k, v in usuario_data.model_dump().items() if v is not None}
+    
+    # Hash password if provided
+    if 'password' in update_data:
+        update_data['password'] = hash_password(update_data['password'])
+    
+    update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.usuarios.update_one(
+        {"id": usuario_id},
+        {"$set": update_data}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    usuario = await db.usuarios.find_one({"id": usuario_id}, {"_id": 0, "password": 0})
+    return usuario
+
+@api_router.delete("/usuarios/{usuario_id}")
+async def delete_usuario(usuario_id: str, admin: dict = Depends(require_admin)):
+    """Delete a user (admin only)"""
+    # Prevent deleting yourself
+    if admin["id"] == usuario_id:
+        raise HTTPException(status_code=400, detail="No puede eliminar su propia cuenta")
+    
+    result = await db.usuarios.delete_one({"id": usuario_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    # Invalidate any active tokens for this user
+    tokens_to_remove = [t for t, uid in active_tokens.items() if uid == usuario_id]
+    for t in tokens_to_remove:
+        del active_tokens[t]
+    
+    return {"message": "Usuario eliminado exitosamente"}
+
+@api_router.post("/usuarios/init-admin")
+async def init_admin_user():
+    """Initialize admin user if no users exist"""
+    count = await db.usuarios.count_documents({})
+    if count > 0:
+        return {"message": "Ya existen usuarios en el sistema", "created": False}
+    
+    # Create default admin user
+    admin_user = Usuario(
+        email="gerencia@afinsas",
+        password=hash_password("98564132"),
+        nombre="Administrador",
+        apellido="Sistema",
+        rol="admin"
+    )
+    
+    doc = admin_user.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    await db.usuarios.insert_one(doc)
+    
+    return {"message": "Usuario administrador creado exitosamente", "created": True, "email": "gerencia@afinsas"}
 
 # ==================== VIGENCIAS ENDPOINTS ====================
 
