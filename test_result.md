@@ -164,6 +164,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ PASSED - PDF generation working correctly. Fixed missing system libraries (libpangoft2-1.0-0, libpangocairo-1.0-0, libgdk-pixbuf2.0-0). Successfully tested PDF generation for formats 1-6, all generating valid PDFs with proper content-type headers and PDF magic bytes."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - PDF Generation with Headers and Footers verified. Tested formato 1 (Estudios Previos) - PDF generated successfully (24,084 bytes) with running header containing entity name, format title, and process number. Footer with page numbers (Página X de Y) properly configured. All 7/7 header/footer elements found in HTML template structure."
 
   - task: "Process Editing (PUT /api/procesos/{id})"
     implemented: true
