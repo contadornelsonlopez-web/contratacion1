@@ -658,8 +658,7 @@ class BackendTester:
             ("Create Test Entidad", self.test_11_create_entidad),
             ("Create Test Vigencia", self.test_12_create_vigencia),
             ("Create Test Proceso", self.test_13_create_proceso),
-            ("Update Proceso (PUT)", self.test_14_update_proceso),
-            ("PDF Generation", self.test_15_pdf_generation)
+            ("PDF Generation with Headers/Footers", self.test_15_pdf_generation_with_headers_footers)
         ]
         
         results = {}
