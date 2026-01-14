@@ -1768,9 +1768,36 @@ const ProcesosModule = ({ api }) => {
       rubro_presupuestal: proceso.rubro_presupuestal || "2.1.2.02.02.008 Otros bienes transportables",
       fuente_recursos: proceso.fuente_recursos || "Gratuidad",
       items: proceso.items || [],
+      imagen_cotizacion: proceso.imagen_cotizacion || "",
       ofertas: proceso.ofertas || [],
     });
+    // Determinar el modo según los datos existentes
+    if (proceso.imagen_cotizacion) {
+      setModoCotizacion("imagen");
+    } else {
+      setModoCotizacion("digitar");
+    }
     setDialogOpen(true);
+  };
+
+  const handleImagenCotizacion = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("La imagen no debe superar 5MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, imagen_cotizacion: reader.result });
+        toast.success("Imagen cargada exitosamente");
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImagenCotizacion = () => {
+    setFormData({ ...formData, imagen_cotizacion: "" });
   };
 
   const handleUpdateEstado = async (procesoId, nuevoEstado) => {
