@@ -230,12 +230,16 @@ class BackendTester:
         
         result = self.make_request("GET", "/usuarios", token=self.user_token, expected_status=403)
         
-        if "error" not in result:
+        # Check if we got 403 status (which means access was correctly denied)
+        if result.get("error") and "Status 403" in str(result.get("error")):
+            self.log("✅ User correctly denied access to user management (403)")
+            return True
+        elif "error" in result:
+            self.log(f"❌ Expected 403, but got different error: {result}", "ERROR")
+            return False
+        else:
             self.log("❌ User should not have access to user management", "ERROR")
             return False
-        
-        self.log("✅ User correctly denied access to user management (403)")
-        return True
     
     def test_7_admin_update_user(self) -> bool:
         """Test Case 7: Admin Can Update User"""
