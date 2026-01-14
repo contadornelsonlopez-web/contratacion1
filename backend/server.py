@@ -703,6 +703,7 @@ class ProcesoContratacion(BaseModel):
     proveedor_adjudicado_id: Optional[str] = None
     proveedor_adjudicado_tipo: Optional[str] = None  # "natural" o "juridica"
     items: List[ItemCotizacion] = []
+    ofertas: List[OfertaEvaluacion] = []  # Ofertas recibidas para evaluación
     rubro_presupuestal: str = "2.1.2.02.02.008 Otros bienes transportables"
     fuente_recursos: str = "Gratuidad"
     evaluador_nombre: Optional[str] = None
