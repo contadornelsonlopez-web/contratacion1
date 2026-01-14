@@ -17,6 +17,9 @@ class BackendTester:
         self.admin_token = None
         self.user_token = None
         self.created_user_id = None
+        self.entidad_id = None
+        self.vigencia_id = None
+        self.proceso_id = None
         self.session = requests.Session()
         self.session.headers.update({
             'Content-Type': 'application/json'
