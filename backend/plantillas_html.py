@@ -165,47 +165,6 @@ body {
     font-weight: bold;
 }
 
-/* Título del documento (para contenido principal) */
-.titulo-documento {
-    text-align: center;
-    font-weight: bold;
-    font-size: 12pt;
-    text-transform: uppercase;
-    margin: 15px 0;
-    padding: 8px;
-    background: #f0f0f0;
-    border: 1px solid #000;
-}
-
-.encabezado h1 {
-    font-size: 12pt;
-    font-weight: bold;
-    text-transform: uppercase;
-    margin: 5px 0;
-}
-
-.encabezado h2 {
-    font-size: 13pt;
-    font-weight: bold;
-    text-transform: uppercase;
-    margin: 8px 0;
-}
-
-.encabezado .entidad-info {
-    font-size: 9pt;
-}
-
-.titulo-documento {
-    text-align: center;
-    font-weight: bold;
-    font-size: 12pt;
-    text-transform: uppercase;
-    margin: 15px 0;
-    padding: 8px;
-    background: #f0f0f0;
-    border: 1px solid #000;
-}
-
 .subtitulo {
     font-weight: bold;
     font-size: 11pt;
