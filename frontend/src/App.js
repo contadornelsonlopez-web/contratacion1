@@ -1969,7 +1969,7 @@ const ProcesosModule = ({ api }) => {
 };
 
 // Componente para listar los 24 formatos
-const FormatosLista = ({ api, procesoId, estado, onSelectFormato }) => {
+const FormatosLista = ({ api, procesoId, estado, onSelectFormato, onDownloadPDF }) => {
   const [formatos, setFormatos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -1995,27 +1995,50 @@ const FormatosLista = ({ api, procesoId, estado, onSelectFormato }) => {
   return (
     <div className="space-y-1">
       {formatos.map((formato) => (
-        <button
+        <div
           key={formato.id}
-          onClick={() => formato.disponible && onSelectFormato(formato.id)}
-          disabled={!formato.disponible}
-          className={`w-full flex items-center justify-between p-2 rounded-lg text-left transition-colors
+          className={`flex items-center justify-between p-2 rounded-lg transition-colors
             ${formato.disponible 
-              ? 'hover:bg-blue-50 cursor-pointer' 
-              : 'opacity-50 cursor-not-allowed bg-slate-50'}`}
+              ? 'hover:bg-blue-50' 
+              : 'opacity-50 bg-slate-50'}`}
         >
-          <div className="flex items-center gap-2">
+          <button
+            onClick={() => formato.disponible && onSelectFormato(formato.id)}
+            disabled={!formato.disponible}
+            className={`flex-1 flex items-center gap-2 text-left ${formato.disponible ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+          >
             <span className="w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
               {formato.id}
             </span>
-            <span className="text-sm">{formato.nombre}</span>
+            <span className="text-sm flex-1">{formato.nombre}</span>
+          </button>
+          <div className="flex items-center gap-1">
+            {formato.disponible ? (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => onSelectFormato(formato.id)}
+                  title="Ver formato"
+                >
+                  <Eye className="w-4 h-4 text-blue-600" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => onDownloadPDF(formato.id)}
+                  title="Descargar PDF"
+                >
+                  <Download className="w-4 h-4 text-red-600" />
+                </Button>
+              </>
+            ) : (
+              <Clock className="w-4 h-4 text-slate-300" />
+            )}
           </div>
-          {formato.disponible ? (
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          ) : (
-            <Clock className="w-4 h-4 text-slate-300" />
-          )}
-        </button>
+        </div>
       ))}
     </div>
   );
