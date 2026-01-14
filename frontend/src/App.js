@@ -1908,14 +1908,16 @@ const ProcesosModule = ({ api }) => {
         </div>
         <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
           <DialogTrigger asChild>
-            <Button data-testid="add-proceso-btn">
+            <Button data-testid="add-proceso-btn" onClick={() => { setEditingProceso(null); resetForm(); }}>
               <Plus className="w-4 h-4 mr-2" /> Nuevo Proceso
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Nuevo Proceso de Contratación</DialogTitle>
-              <DialogDescription>Complete los datos del proceso</DialogDescription>
+              <DialogTitle>{editingProceso ? "Editar Proceso de Contratación" : "Nuevo Proceso de Contratación"}</DialogTitle>
+              <DialogDescription>
+                {editingProceso ? `Editando proceso: ${editingProceso.numero_proceso}` : "Complete los datos del proceso"}
+              </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
