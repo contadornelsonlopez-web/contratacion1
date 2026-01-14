@@ -1430,6 +1430,16 @@ export default function App() {
     toast.success("Sesión cerrada");
   };
 
+  // Mostrar loading mientras verifica autenticación
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 flex items-center justify-center">
+        <div className="text-white text-xl">Cargando...</div>
+      </div>
+    );
+  }
+
+  // Mostrar login si no está autenticado
   if (!isReady || !token || !api || !user) {
     return (
       <>
