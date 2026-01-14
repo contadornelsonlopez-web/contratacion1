@@ -670,6 +670,17 @@ class ItemCotizacion(BaseModel):
     valor_unitario: float
     valor_total: float
 
+# Modelo de Oferta/Propuesta para Evaluación
+class OfertaEvaluacion(BaseModel):
+    proveedor_id: str
+    proveedor_tipo: str  # "natural" o "juridica"
+    proveedor_documento: str
+    proveedor_nombre: str
+    valor_ofertado: float = 0
+    calificacion: float = 0  # Porcentaje de 0 a 100
+    observaciones: Optional[str] = None
+    cumple_requisitos: bool = True
+
 # Modelo de Proceso
 class ProcesoContratacion(BaseModel):
     model_config = ConfigDict(extra="ignore")
