@@ -865,7 +865,7 @@ def plantilla_acta_apertura(proceso: Dict, entidad: Dict, proveedor: Dict, items
             <p>Atentamente,</p>
         </div>
 
-        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), f'Ordenador del Gasto\n{entidad.get("nombre", "")}')}
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto - ' + entidad.get('nombre', ''))}
         
     </body>
     </html>
@@ -974,7 +974,7 @@ def plantilla_presupuesto_oficial(proceso: Dict, entidad: Dict, proveedor: Dict,
             <p>Atentamente,</p>
         </div>
 
-        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), f'Ordenador del Gasto\n{entidad.get("nombre", "")}')}
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto - ' + entidad.get('nombre', ''))}
         
     </body>
     </html>
@@ -1012,7 +1012,7 @@ def plantilla_acta_recepcion(proceso: Dict, entidad: Dict, proveedor: Dict, item
             <p>Atentamente,</p>
         </div>
 
-        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), f'Ordenador del Gasto\n{entidad.get("nombre", "")}')}
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto - ' + entidad.get('nombre', ''))}
         
     </body>
     </html>
@@ -1087,7 +1087,7 @@ def plantilla_acta_cierre(proceso: Dict, entidad: Dict, proveedor: Dict, items: 
             <p>Atentamente,</p>
         </div>
 
-        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), f'Ordenador del Gasto\n{entidad.get("nombre", "")}')}
+        {generar_firmas_rector(entidad.get('rector_nombre', ''), entidad.get('rector_cedula', ''), 'Ordenador del Gasto - ' + entidad.get('nombre', ''))}
         
     </body>
     </html>
