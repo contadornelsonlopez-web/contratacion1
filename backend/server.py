@@ -703,6 +703,7 @@ class ProcesoContratacion(BaseModel):
     proveedor_adjudicado_id: Optional[str] = None
     proveedor_adjudicado_tipo: Optional[str] = None  # "natural" o "juridica"
     items: List[ItemCotizacion] = []
+    imagen_cotizacion: Optional[str] = None  # Base64 o URL de imagen de cotización
     ofertas: List[OfertaEvaluacion] = []  # Ofertas recibidas para evaluación
     rubro_presupuestal: str = "2.1.2.02.02.008 Otros bienes transportables"
     fuente_recursos: str = "Gratuidad"
@@ -724,6 +725,7 @@ class ProcesoCreate(BaseModel):
     fecha_apertura: str
     fecha_cierre: str
     items: List[ItemCotizacion] = []
+    imagen_cotizacion: Optional[str] = None
     rubro_presupuestal: str = "2.1.2.02.02.008 Otros bienes transportables"
     fuente_recursos: str = "Gratuidad"
 
@@ -743,6 +745,7 @@ class ProcesoUpdate(BaseModel):
     proveedor_adjudicado_id: Optional[str] = None
     proveedor_adjudicado_tipo: Optional[str] = None
     items: Optional[List[ItemCotizacion]] = None
+    imagen_cotizacion: Optional[str] = None
     ofertas: Optional[List[OfertaEvaluacion]] = None
     rubro_presupuestal: Optional[str] = None
     fuente_recursos: Optional[str] = None
