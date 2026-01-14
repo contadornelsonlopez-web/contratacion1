@@ -236,9 +236,20 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout, user }) => {
       <div className="p-4 flex items-center justify-between border-b border-slate-700">
         {!collapsed && (
           <div className="flex items-center gap-2">
-            <Briefcase className="w-6 h-6 text-blue-400" />
+            <img 
+              src={LOGO_AFINSAS} 
+              alt="AFINSAS" 
+              className="w-10 h-10 object-contain"
+            />
             <span className="font-bold text-sm">Contratación</span>
           </div>
+        )}
+        {collapsed && (
+          <img 
+            src={LOGO_AFINSAS} 
+            alt="AFINSAS" 
+            className="w-8 h-8 object-contain mx-auto"
+          />
         )}
         <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} className="text-white hover:bg-slate-800">
           {collapsed ? <Menu className="w-4 h-4" /> : <X className="w-4 h-4" />}
