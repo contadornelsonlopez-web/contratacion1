@@ -1573,6 +1573,7 @@ const ProcesosModule = ({ api }) => {
   });
   const [buscandoProveedor, setBuscandoProveedor] = useState(false);
   const [evaluacionDialogOpen, setEvaluacionDialogOpen] = useState(false);
+  const [editingProceso, setEditingProceso] = useState(null);
 
   useEffect(() => {
     if (api && typeof api.get === 'function') {
