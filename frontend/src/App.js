@@ -2044,67 +2044,20 @@ const FormatosLista = ({ api, procesoId, estado, onSelectFormato, onDownloadPDF 
   );
 };
 
-// Componente para visualizar un formato
+// Componente para visualizar un formato con HTML renderizado
 const FormatoViewer = ({ formato }) => {
-  if (!formato || !formato.contenido) {
+  if (!formato || !formato.htmlContent) {
     return <div className="text-center text-slate-400">Sin contenido</div>;
   }
 
-  const { titulo, contenido } = formato;
-
-  const renderValue = (value, depth = 0) => {
-    if (value === null || value === undefined) return null;
-    
-    if (Array.isArray(value)) {
-      return (
-        <ul className="list-disc list-inside ml-4 space-y-1">
-          {value.map((item, i) => (
-            <li key={i} className="text-sm">
-              {typeof item === 'object' ? renderObject(item) : item}
-            </li>
-          ))}
-        </ul>
-      );
-    }
-    
-    if (typeof value === 'object') {
-      return renderObject(value);
-    }
-    
-    return <span className="text-slate-700">{value}</span>;
-  };
-
-  const renderObject = (obj) => {
-    return (
-      <div className="space-y-1">
-        {Object.entries(obj).map(([key, value]) => (
-          <div key={key}>
-            <span className="text-slate-500 text-sm capitalize">{key.replace(/_/g, ' ')}: </span>
-            {renderValue(value)}
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold text-center border-b pb-2">{titulo}</h2>
-      <div className="space-y-4">
-        {Object.entries(contenido).map(([key, value]) => (
-          <div key={key} className="border-b pb-2">
-            <h4 className="font-semibold text-blue-700 capitalize mb-1">
-              {key.replace(/_/g, ' ')}
-            </h4>
-            {renderValue(value)}
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-end gap-2 pt-4 border-t">
-        <Button variant="outline" size="sm" onClick={() => window.print()}>
-          <Download className="w-4 h-4 mr-1" /> Imprimir
-        </Button>
-      </div>
+    <div className="formato-preview">
+      <iframe
+        srcDoc={formato.htmlContent}
+        title="Vista previa del formato"
+        className="w-full h-[480px] border-0"
+        sandbox="allow-same-origin"
+      />
     </div>
   );
 };
