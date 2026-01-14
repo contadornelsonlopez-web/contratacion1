@@ -117,25 +117,25 @@ const createApi = (token) => {
   };
   
   return {
-    get: async (endpoint) => {
+    get: async (endpoint, options = {}) => {
       const url = `${API_BASE}${endpoint}`;
       console.log('GET request to:', url);
-      return axios.get(url, { headers });
+      return axios.get(url, { headers, ...options });
     },
-    post: async (endpoint, data) => {
+    post: async (endpoint, data, options = {}) => {
       const url = `${API_BASE}${endpoint}`;
       console.log('POST request to:', url);
-      return axios.post(url, data, { headers });
+      return axios.post(url, data, { headers, ...options });
     },
-    put: async (endpoint, data) => {
+    put: async (endpoint, data, options = {}) => {
       const url = `${API_BASE}${endpoint}`;
       console.log('PUT request to:', url);
-      return axios.put(url, data, { headers });
+      return axios.put(url, data, { headers, ...options });
     },
-    delete: async (endpoint) => {
+    delete: async (endpoint, options = {}) => {
       const url = `${API_BASE}${endpoint}`;
       console.log('DELETE request to:', url);
-      return axios.delete(url, { headers });
+      return axios.delete(url, { headers, ...options });
     }
   };
 };
