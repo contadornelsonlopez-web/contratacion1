@@ -156,28 +156,26 @@ async def get_admin_user(current_user: dict = Depends(get_current_user)) -> dict
 
 # ==================== AUTH ROUTES ====================
 
-@api_router.post("/auth/register", response_model=Token)
-async def register(user_data: UserCreate):
+# Endpoint para crear el primer admin (solo si no hay usuarios)
+@api_router.post("/auth/setup", response_model=Token)
+async def setup_first_admin(user_data: UserCreate):
+    # Only allow if no users exist
+    user_count = await db.users.count_documents({})
+    if user_count > 0:
+        raise HTTPException(status_code=403, detail="El sistema ya está configurado. Contacte al administrador.")
+    
     # Check if email already exists
     existing_user = await db.users.find_one({"email": user_data.email})
     if existing_user:
         raise HTTPException(status_code=400, detail="El email ya está registrado")
     
-    # Check if this is the first user (make them admin)
-    user_count = await db.users.count_documents({})
-    role = UserRole.ADMIN if user_count == 0 else user_data.role
-    
-    # Only admins can create other admins
-    if user_data.role == UserRole.ADMIN and user_count > 0:
-        role = UserRole.USER  # Default to user if not first user
-    
-    # Create user
+    # Create first admin
     user_in_db = UserInDB(
         email=user_data.email,
         nombre=user_data.nombre,
         apellido=user_data.apellido,
         hashed_password=get_password_hash(user_data.password),
-        role=role
+        role=UserRole.ADMIN
     )
     
     user_dict = user_in_db.model_dump()
@@ -200,6 +198,12 @@ async def register(user_data: UserCreate):
             is_active=user_in_db.is_active
         )
     )
+
+# Check if system needs setup
+@api_router.get("/auth/needs-setup")
+async def check_needs_setup():
+    user_count = await db.users.count_documents({})
+    return {"needs_setup": user_count == 0}
 
 @api_router.post("/auth/login", response_model=Token)
 async def login(credentials: UserLogin):
