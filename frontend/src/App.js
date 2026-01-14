@@ -1031,10 +1031,10 @@ const PersonasJuridicasSection = ({ api }) => {
               {filteredPersonas.map((persona) => (
                 <TableRow key={persona.id}>
                   <TableCell className="font-medium">{persona.razon_social}</TableCell>
-                  <TableCell>{persona.identificacion}</TableCell>
+                  <TableCell>{formatNIT(persona.identificacion)}</TableCell>
                   <TableCell>
                     <div>{persona.representante_legal_nombre}</div>
-                    <div className="text-xs text-slate-500">C.C. {persona.representante_legal_cedula}</div>
+                    <div className="text-xs text-slate-500">C.C. {formatCedula(persona.representante_legal_cedula)}</div>
                   </TableCell>
                   <TableCell>{persona.telefono}</TableCell>
                   <TableCell>{persona.correo}</TableCell>
