@@ -150,6 +150,36 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Admin user auto-creation working. Default admin user (gerencia@afinsas) exists and can login successfully with correct role assignment."
 
+  - task: "PDF Generation for Formatos"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Fixed PDF generation by installing missing dependencies (cssselect2, fonttools, pydyf, Pyphen, tinyhtml5)"
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - PDF generation working correctly. Fixed missing system libraries (libpangoft2-1.0-0, libpangocairo-1.0-0, libgdk-pixbuf2.0-0). Successfully tested PDF generation for formats 1-6, all generating valid PDFs with proper content-type headers and PDF magic bytes."
+
+  - task: "Process Editing (PUT /api/procesos/{id})"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Added edit functionality for processes in 'borrador' status"
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Process editing working correctly. Can update proceso fields (objeto_contrato, valor_presupuestado, plazo_dias, items) for processes in 'borrador' status. Changes persist properly and are reflected in subsequent GET requests."
+
 frontend:
   - task: "User Management Module (Admin)"
     implemented: true
