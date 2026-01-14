@@ -130,5 +130,19 @@ Sistema completo de gestión de contratación pública para instituciones educat
 
 ## Última Actualización
 - **Fecha**: Enero 14, 2025
-- **Tarea**: Implementación completa de 24 formatos HTML/PDF
-- **Estado**: ✅ Completado y testeado
+- **Tarea**: Actualización de contenido completo de las 24 plantillas PDF desde documento Word original
+- **Estado**: ✅ Completado y testeado (36/36 tests pasaron)
+
+## Historial de Cambios Recientes
+
+### Enero 14, 2025
+- ✅ Instaladas dependencias de WeasyPrint (libpangoft2, libpangocairo)
+- ✅ Actualizado contenido de las 24 plantillas HTML con texto legal completo
+- ✅ Verificados encabezados repetidos y numeración de páginas en PDFs
+- ✅ Tests automatizados: 36/36 pasados
+- ✅ Funcionalidades previas verificadas:
+  - Formateo de cédula/NIT
+  - Edición de procesos en borrador
+  - Carga de imagen para cotizaciones
+  - Logo de empresa en login y sidebar
+  - Descarga de PDFs desde frontend
