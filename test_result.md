@@ -194,3 +194,5 @@ agent_communication:
     message: "Implemented complete user management system with admin roles. Please test: 1) Login with gerencia@afinsas/98564132 should work, 2) Admin should see 'Usuarios' menu, 3) Admin can create/edit/delete users, 4) New users can login after creation"
   - agent: "testing"
     message: "✅ BACKEND TESTING COMPLETE - All 10 test cases passed successfully! User management system is fully functional: Admin authentication, user CRUD operations, role-based access control, user activation/deactivation, and proper security restrictions all working correctly. Backend APIs are ready for production use."
+  - agent: "main"
+    message: "Fixed two issues: 1) PDF generation - installed missing dependencies (cssselect2, fonttools, pydyf, Pyphen, tinyhtml5). 2) Process editing - added edit functionality for processes in 'borrador' status. Please test PDF download and process editing."
