@@ -1208,9 +1208,9 @@ const EntidadesModule = ({ api }) => {
                 <div className="space-y-2">
                   <Label>NIT *</Label>
                   <Input
-                    value={formData.nit}
-                    onChange={(e) => setFormData({ ...formData, nit: e.target.value })}
-                    placeholder="000.000.000-0"
+                    value={formatNIT(formData.nit)}
+                    onChange={(e) => setFormData({ ...formData, nit: cleanNumber(e.target.value) })}
+                    placeholder="123.456.789-0"
                     required
                     data-testid="entidad-nit"
                   />
