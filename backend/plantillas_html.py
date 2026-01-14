@@ -84,7 +84,7 @@ CSS_ESTILOS = '''
 
 @page {
     size: letter;
-    margin: 25mm 15mm 20mm 15mm;
+    margin: 30mm 15mm 20mm 15mm;
     
     @top-center {
         content: element(encabezado-running);
@@ -110,66 +110,71 @@ body {
     margin: 0 auto;
 }
 
-/* Encabezado que se repite en cada página */
+/* Encabezado único que se repite en TODAS las páginas */
 .encabezado-running {
     position: running(encabezado-running);
     text-align: center;
-    padding-bottom: 8px;
+    padding: 5px 0 8px 0;
     border-bottom: 2px solid #000;
-    margin-bottom: 10px;
+    background: #fff;
 }
 
-.encabezado-running .logo-container {
+.encabezado-running .header-content {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 5px;
+    gap: 10px;
 }
 
 .encabezado-running .logo {
-    max-height: 50px;
+    max-height: 55px;
     max-width: 70px;
+    flex-shrink: 0;
+}
+
+.encabezado-running .header-center {
+    flex: 1;
+    text-align: center;
 }
 
 .encabezado-running h1 {
-    font-size: 11pt;
-    font-weight: bold;
-    text-transform: uppercase;
-    margin: 3px 0;
-}
-
-.encabezado-running h2 {
     font-size: 10pt;
     font-weight: bold;
     text-transform: uppercase;
-    margin: 3px 0;
-    color: #333;
+    margin: 2px 0;
 }
 
 .encabezado-running .entidad-info {
     font-size: 8pt;
+    margin: 2px 0;
 }
 
-/* Encabezado principal (primera página) */
-.encabezado {
+.encabezado-running h2 {
+    font-size: 11pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 5px 0 2px 0;
+    padding: 3px 8px;
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    display: inline-block;
+}
+
+.encabezado-running .proceso-num {
+    font-size: 9pt;
+    font-weight: bold;
+}
+
+/* Título del documento (para contenido principal) */
+.titulo-documento {
     text-align: center;
-    margin-bottom: 15px;
-    border-bottom: 2px solid #000;
-    padding-bottom: 10px;
-}
-
-.encabezado .logo-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 10px;
-}
-
-.encabezado .logo {
-    max-height: 60px;
-    max-width: 80px;
+    font-weight: bold;
+    font-size: 12pt;
+    text-transform: uppercase;
+    margin: 15px 0;
+    padding: 8px;
+    background: #f0f0f0;
+    border: 1px solid #000;
 }
 
 .encabezado h1 {
