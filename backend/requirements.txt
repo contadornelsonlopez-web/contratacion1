@@ -27,3 +27,7 @@ typer>=0.9.0
 emergentintegrations==0.1.0
 weasyprint
 cssselect2
+fonttools[woff]
+pydyf
+Pyphen
+tinyhtml5
