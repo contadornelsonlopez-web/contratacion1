@@ -680,7 +680,16 @@ async def get_formato_html(proceso_id: str, formato_id: int, token: str = Depend
     
     items = proceso.get('items', [])
     
-    html_content = generar_html_formato(formato_id, proceso, entidad, proveedor, items)
+    # Buscar plantilla personalizada en BD
+    plantilla_db = await db.plantillas.find_one({"formato_id": formato_id}, {"_id": 0})
+    
+    if plantilla_db:
+        # Usar plantilla personalizada - reemplazar variables
+        html_content = plantilla_db["html"]
+        # Aquí podrías implementar un sistema de reemplazo de variables más sofisticado
+    else:
+        # Usar plantilla por defecto
+        html_content = generar_html_formato(formato_id, proceso, entidad, proveedor, items)
     
     return HTMLResponse(content=html_content)
 
