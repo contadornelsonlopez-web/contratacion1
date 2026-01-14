@@ -360,6 +360,16 @@ class BackendTester:
             self.log("❌ No admin token available", "ERROR")
             return False
         
+        # First try to get existing entidades
+        result = self.make_request("GET", "/entidades", token=self.admin_token)
+        if "error" not in result and isinstance(result, list):
+            # Look for existing test entidad
+            for entidad in result:
+                if entidad.get("nit") == "900123456-7":
+                    self.entidad_id = entidad["id"]
+                    self.log(f"✅ Using existing entidad. ID: {self.entidad_id}")
+                    return True
+        
         entidad_data = {
             "nombre": "Institución Educativa Test",
             "nit": "900123456-7",
@@ -374,7 +384,17 @@ class BackendTester:
         result = self.make_request("POST", "/entidades", entidad_data, token=self.admin_token)
         
         if "error" in result:
-            self.log("❌ Failed to create entidad", "ERROR")
+            # Check if entidad already exists
+            if "ya existe" in str(result.get("response", "")):
+                # Get the existing entidad
+                get_result = self.make_request("GET", "/entidades", token=self.admin_token)
+                if "error" not in get_result and isinstance(get_result, list):
+                    for entidad in get_result:
+                        if entidad.get("nit") == "900123456-7":
+                            self.entidad_id = entidad["id"]
+                            self.log(f"✅ Using existing entidad. ID: {self.entidad_id}")
+                            return True
+            self.log("❌ Failed to create or find entidad", "ERROR")
             return False
         
         if not result.get("id"):
