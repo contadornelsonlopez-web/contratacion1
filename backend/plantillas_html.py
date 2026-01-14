@@ -84,7 +84,18 @@ CSS_ESTILOS = '''
 
 @page {
     size: letter;
-    margin: 15mm;
+    margin: 25mm 15mm 20mm 15mm;
+    
+    @top-center {
+        content: element(encabezado-running);
+    }
+    
+    @bottom-center {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 9pt;
+        color: #333;
+    }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -95,11 +106,52 @@ body {
     line-height: 1.4;
     color: #000;
     background: #fff;
-    padding: 15mm;
     max-width: 216mm;
     margin: 0 auto;
 }
 
+/* Encabezado que se repite en cada página */
+.encabezado-running {
+    position: running(encabezado-running);
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #000;
+    margin-bottom: 10px;
+}
+
+.encabezado-running .logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 5px;
+}
+
+.encabezado-running .logo {
+    max-height: 50px;
+    max-width: 70px;
+}
+
+.encabezado-running h1 {
+    font-size: 11pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 3px 0;
+}
+
+.encabezado-running h2 {
+    font-size: 10pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 3px 0;
+    color: #333;
+}
+
+.encabezado-running .entidad-info {
+    font-size: 8pt;
+}
+
+/* Encabezado principal (primera página) */
 .encabezado {
     text-align: center;
     margin-bottom: 15px;
