@@ -491,6 +491,30 @@ def generar_informe_ofertas(proceso: Dict, entidad: Dict, proveedor: Optional[Di
     }
 
 def generar_evaluacion_resultados(proceso: Dict, entidad: Dict, proveedor: Optional[Dict], items: List[Dict]) -> Dict:
+    # Obtener ofertas del proceso
+    ofertas = proceso.get('ofertas', [])
+    
+    # Generar evaluaciones con las ofertas registradas
+    evaluaciones = []
+    for oferta in ofertas:
+        evaluaciones.append({
+            "proveedor": oferta.get('proveedor_nombre', ''),
+            "documento": formato_cedula(oferta.get('proveedor_documento', '')) if oferta.get('proveedor_tipo') == 'natural' else formato_nit(oferta.get('proveedor_documento', '')),
+            "valor_ofertado": formato_moneda(oferta.get('valor_ofertado', 0)),
+            "calificacion": f"{oferta.get('calificacion', 0)}%",
+            "cumple": "SÍ" if oferta.get('cumple_requisitos', True) else "NO",
+            "observaciones": oferta.get('observaciones', '')
+        })
+    
+    # Ordenar por calificación descendente
+    evaluaciones_ordenadas = sorted(ofertas, key=lambda x: x.get('calificacion', 0), reverse=True)
+    
+    # Determinar recomendación
+    recomendacion = ""
+    if evaluaciones_ordenadas:
+        mejor = evaluaciones_ordenadas[0]
+        recomendacion = f"Se recomienda adjudicar el proceso al proveedor {mejor.get('proveedor_nombre', '')} con documento {mejor.get('proveedor_documento', '')} por obtener el mayor puntaje de evaluación ({mejor.get('calificacion', 0)}%)."
+    
     return {
         "titulo": "EVALUACIÓN Y PUBLICACIÓN DE RESULTADOS",
         "formato_id": 10,
@@ -505,8 +529,8 @@ def generar_evaluacion_resultados(proceso: Dict, entidad: Dict, proveedor: Optio
                 {"criterio": "Garantía", "peso": "20%"},
                 {"criterio": "Plazo de entrega", "peso": "10%"}
             ],
-            "evaluaciones": [],
-            "recomendacion": "",
+            "evaluaciones": evaluaciones,
+            "recomendacion": recomendacion,
             "evaluador": {
                 "nombre": proceso.get('evaluador_nombre', entidad.get('rector_nombre', '')),
                 "cedula": proceso.get('evaluador_cedula', entidad.get('rector_cedula', '')),
