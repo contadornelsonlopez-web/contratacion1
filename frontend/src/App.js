@@ -28,6 +28,10 @@ import {
   Play,
   Flag,
   FileCheck,
+  Settings,
+  Code,
+  RotateCcw,
+  Save,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
