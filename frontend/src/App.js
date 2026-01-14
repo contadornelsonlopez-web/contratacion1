@@ -2064,77 +2064,152 @@ const ProcesosModule = ({ api }) => {
 
               <Separator />
               <div>
-                <Label className="text-lg font-semibold">Ítems de Cotización</Label>
-                <div className="grid grid-cols-5 gap-2 mt-2">
-                  <Input
-                    placeholder="Descripción"
-                    value={newItem.descripcion}
-                    onChange={(e) => setNewItem({ ...newItem, descripcion: e.target.value })}
-                  />
-                  <Input
-                    type="number"
-                    placeholder="Cantidad"
-                    value={newItem.cantidad}
-                    onChange={(e) => setNewItem({ ...newItem, cantidad: e.target.value })}
-                  />
-                  <Select value={newItem.unidad} onValueChange={(v) => setNewItem({ ...newItem, unidad: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Unidad">Unidad</SelectItem>
-                      <SelectItem value="Caja">Caja</SelectItem>
-                      <SelectItem value="Paquete">Paquete</SelectItem>
-                      <SelectItem value="Resma">Resma</SelectItem>
-                      <SelectItem value="Galón">Galón</SelectItem>
-                      <SelectItem value="Metro">Metro</SelectItem>
-                      <SelectItem value="Kilo">Kilo</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <Input
-                    type="number"
-                    placeholder="Valor unitario"
-                    value={newItem.valor_unitario}
-                    onChange={(e) => setNewItem({ ...newItem, valor_unitario: e.target.value })}
-                  />
-                  <Button type="button" onClick={handleAddItem} variant="outline">
-                    <Plus className="w-4 h-4" />
-                  </Button>
+                <div className="flex justify-between items-center mb-4">
+                  <Label className="text-lg font-semibold">Detalle de Cotización</Label>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant={modoCotizacion === "digitar" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setModoCotizacion("digitar")}
+                    >
+                      <Edit className="w-4 h-4 mr-1" /> Digitar Ítems
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={modoCotizacion === "imagen" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setModoCotizacion("imagen")}
+                    >
+                      <Upload className="w-4 h-4 mr-1" /> Cargar Imagen
+                    </Button>
+                  </div>
                 </div>
-                {formData.items.length > 0 && (
-                  <Table className="mt-4">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Descripción</TableHead>
-                        <TableHead>Cantidad</TableHead>
-                        <TableHead>Unidad</TableHead>
-                        <TableHead>V. Unitario</TableHead>
-                        <TableHead>V. Total</TableHead>
-                        <TableHead></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {formData.items.map((item, index) => (
-                        <TableRow key={index}>
-                          <TableCell>{item.descripcion}</TableCell>
-                          <TableCell>{item.cantidad}</TableCell>
-                          <TableCell>{item.unidad}</TableCell>
-                          <TableCell>{formatCurrency(item.valor_unitario)}</TableCell>
-                          <TableCell>{formatCurrency(item.valor_total)}</TableCell>
-                          <TableCell>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveItem(index)}>
-                              <Trash2 className="w-4 h-4 text-red-500" />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                      <TableRow>
-                        <TableCell colSpan={4} className="text-right font-bold">Total:</TableCell>
-                        <TableCell className="font-bold">
-                          {formatCurrency(formData.items.reduce((sum, item) => sum + item.valor_total, 0))}
-                        </TableCell>
-                        <TableCell></TableCell>
-                      </TableRow>
-                    </TableBody>
-                  </Table>
+
+                {modoCotizacion === "digitar" ? (
+                  <>
+                    <p className="text-sm text-slate-500 mb-2">Ingrese los ítems de la cotización uno por uno:</p>
+                    <div className="grid grid-cols-5 gap-2 mt-2">
+                      <Input
+                        placeholder="Descripción"
+                        value={newItem.descripcion}
+                        onChange={(e) => setNewItem({ ...newItem, descripcion: e.target.value })}
+                      />
+                      <Input
+                        type="number"
+                        placeholder="Cantidad"
+                        value={newItem.cantidad}
+                        onChange={(e) => setNewItem({ ...newItem, cantidad: e.target.value })}
+                      />
+                      <Select value={newItem.unidad} onValueChange={(v) => setNewItem({ ...newItem, unidad: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Unidad">Unidad</SelectItem>
+                          <SelectItem value="Caja">Caja</SelectItem>
+                          <SelectItem value="Paquete">Paquete</SelectItem>
+                          <SelectItem value="Resma">Resma</SelectItem>
+                          <SelectItem value="Galón">Galón</SelectItem>
+                          <SelectItem value="Metro">Metro</SelectItem>
+                          <SelectItem value="Kilo">Kilo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        type="number"
+                        placeholder="Valor unitario"
+                        value={newItem.valor_unitario}
+                        onChange={(e) => setNewItem({ ...newItem, valor_unitario: e.target.value })}
+                      />
+                      <Button type="button" onClick={handleAddItem} variant="outline">
+                        <Plus className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    {formData.items.length > 0 && (
+                      <Table className="mt-4">
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Descripción</TableHead>
+                            <TableHead>Cantidad</TableHead>
+                            <TableHead>Unidad</TableHead>
+                            <TableHead>V. Unitario</TableHead>
+                            <TableHead>V. Total</TableHead>
+                            <TableHead></TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {formData.items.map((item, index) => (
+                            <TableRow key={index}>
+                              <TableCell>{item.descripcion}</TableCell>
+                              <TableCell>{item.cantidad}</TableCell>
+                              <TableCell>{item.unidad}</TableCell>
+                              <TableCell>{formatCurrency(item.valor_unitario)}</TableCell>
+                              <TableCell>{formatCurrency(item.valor_total)}</TableCell>
+                              <TableCell>
+                                <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveItem(index)}>
+                                  <Trash2 className="w-4 h-4 text-red-500" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                          <TableRow>
+                            <TableCell colSpan={4} className="text-right font-bold">Total:</TableCell>
+                            <TableCell className="font-bold">
+                              {formatCurrency(formData.items.reduce((sum, item) => sum + item.valor_total, 0))}
+                            </TableCell>
+                            <TableCell></TableCell>
+                          </TableRow>
+                        </TableBody>
+                      </Table>
+                    )}
+                  </>
+                ) : (
+                  <div className="border-2 border-dashed border-slate-300 rounded-lg p-6">
+                    <p className="text-sm text-slate-500 mb-4">
+                      Suba una imagen de la cotización cuando tiene muchos ítems (formatos: JPG, PNG, PDF - máx 5MB):
+                    </p>
+                    {formData.imagen_cotizacion ? (
+                      <div className="space-y-4">
+                        <div className="relative inline-block">
+                          <img 
+                            src={formData.imagen_cotizacion} 
+                            alt="Cotización" 
+                            className="max-h-64 rounded-lg border shadow-sm"
+                          />
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute -top-2 -right-2 h-6 w-6"
+                            onClick={handleRemoveImagenCotizacion}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <p className="text-sm text-green-600 flex items-center gap-1">
+                          <CheckCircle className="w-4 h-4" /> Imagen cargada correctamente
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-4">
+                        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center">
+                          <Upload className="w-8 h-8 text-slate-400" />
+                        </div>
+                        <Label
+                          htmlFor="imagen-cotizacion"
+                          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md cursor-pointer hover:bg-blue-700 transition-colors"
+                        >
+                          <Upload className="w-4 h-4" /> Seleccionar Imagen
+                        </Label>
+                        <input
+                          id="imagen-cotizacion"
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={handleImagenCotizacion}
+                          className="hidden"
+                        />
+                        <p className="text-xs text-slate-400">JPG, PNG o PDF hasta 5MB</p>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 
