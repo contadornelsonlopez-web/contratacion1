@@ -847,6 +847,10 @@ async def update_proceso(proceso_id: str, proceso_data: ProcesoUpdate, token: st
     if 'items' in update_data and update_data['items']:
         update_data['items'] = [item.model_dump() if hasattr(item, 'model_dump') else item for item in update_data['items']]
     
+    # Convert ofertas if present
+    if 'ofertas' in update_data and update_data['ofertas']:
+        update_data['ofertas'] = [oferta.model_dump() if hasattr(oferta, 'model_dump') else oferta for oferta in update_data['ofertas']]
+    
     result = await db.procesos.update_one(
         {"id": proceso_id},
         {"$set": update_data}
