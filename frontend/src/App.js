@@ -1621,6 +1621,104 @@ const ProcesosModule = ({ api }) => {
     setFormData({ ...formData, items });
   };
 
+  // Funciones para manejo de ofertas/evaluación
+  const buscarProveedor = async (documento) => {
+    if (!documento || documento.length < 5) return;
+    
+    setBuscandoProveedor(true);
+    try {
+      const response = await api.get(`/proveedores/buscar/${documento}`);
+      if (response.data.encontrado) {
+        setNewOferta({
+          ...newOferta,
+          documento: response.data.documento,
+          proveedor_nombre: response.data.nombre,
+          proveedor_id: response.data.id,
+          proveedor_tipo: response.data.tipo,
+        });
+        toast.success(`Proveedor encontrado: ${response.data.nombre}`);
+      } else {
+        toast.error("Proveedor no encontrado. Debe registrarlo primero.");
+        setNewOferta({
+          ...newOferta,
+          proveedor_nombre: "",
+          proveedor_id: "",
+          proveedor_tipo: "",
+        });
+      }
+    } catch (error) {
+      toast.error("Error al buscar proveedor");
+    } finally {
+      setBuscandoProveedor(false);
+    }
+  };
+
+  const handleAddOferta = () => {
+    if (!newOferta.proveedor_id || !newOferta.calificacion) {
+      toast.error("Busque un proveedor válido e ingrese la calificación");
+      return;
+    }
+    
+    const calificacion = parseFloat(newOferta.calificacion);
+    if (calificacion < 0 || calificacion > 100) {
+      toast.error("La calificación debe estar entre 0 y 100");
+      return;
+    }
+
+    const oferta = {
+      proveedor_id: newOferta.proveedor_id,
+      proveedor_tipo: newOferta.proveedor_tipo,
+      proveedor_documento: newOferta.documento,
+      proveedor_nombre: newOferta.proveedor_nombre,
+      valor_ofertado: parseFloat(newOferta.valor_ofertado) || 0,
+      calificacion: calificacion,
+      cumple_requisitos: newOferta.cumple_requisitos,
+      observaciones: newOferta.observaciones,
+    };
+
+    setFormData({ ...formData, ofertas: [...(formData.ofertas || []), oferta] });
+    setNewOferta({
+      documento: "",
+      proveedor_nombre: "",
+      proveedor_id: "",
+      proveedor_tipo: "",
+      valor_ofertado: "",
+      calificacion: "",
+      cumple_requisitos: true,
+      observaciones: "",
+    });
+    toast.success("Oferta agregada");
+  };
+
+  const handleRemoveOferta = (index) => {
+    const ofertas = (formData.ofertas || []).filter((_, i) => i !== index);
+    setFormData({ ...formData, ofertas });
+  };
+
+  const handleOpenEvaluacion = (proceso) => {
+    setSelectedProceso(proceso);
+    setFormData({
+      ...formData,
+      ofertas: proceso.ofertas || [],
+    });
+    setEvaluacionDialogOpen(true);
+  };
+
+  const handleSaveOfertas = async () => {
+    if (!selectedProceso) return;
+    
+    try {
+      await api.put(`/procesos/${selectedProceso.id}`, {
+        ofertas: formData.ofertas,
+      });
+      toast.success("Ofertas guardadas exitosamente");
+      setEvaluacionDialogOpen(false);
+      fetchData();
+    } catch (error) {
+      toast.error("Error al guardar ofertas");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.vigencia || !formData.entidad_id) {
