@@ -1138,6 +1138,54 @@ def plantilla_informe_ofertas(proceso: Dict, entidad: Dict, proveedor: Dict, ite
 def plantilla_evaluacion_resultados(proceso: Dict, entidad: Dict, proveedor: Dict, items: List[Dict]) -> str:
     nombre_proveedor = proveedor.get('razon_social', proveedor.get('nombres', '') + ' ' + proveedor.get('apellidos', '')) if proveedor else '[PENDIENTE]'
     
+    # Obtener ofertas del proceso
+    ofertas = proceso.get('ofertas', [])
+    
+    # Generar filas de la tabla de ofertas
+    ofertas_html = ""
+    if ofertas:
+        # Ordenar por calificación descendente
+        ofertas_ordenadas = sorted(ofertas, key=lambda x: x.get('calificacion', 0), reverse=True)
+        
+        for idx, oferta in enumerate(ofertas_ordenadas):
+            doc = oferta.get('proveedor_documento', '')
+            tipo = oferta.get('proveedor_tipo', 'natural')
+            doc_formateado = formato_cedula(doc) if tipo == 'natural' else formato_nit(doc)
+            cumple = "SÍ" if oferta.get('cumple_requisitos', True) else "NO"
+            clase_fila = 'total-fila' if idx == 0 else ''
+            
+            ofertas_html += f'''
+                <tr class="{clase_fila}">
+                    <td>{oferta.get('proveedor_nombre', '')}</td>
+                    <td style="text-align:center;">{doc_formateado}</td>
+                    <td style="text-align:right;">{formato_moneda(oferta.get('valor_ofertado', 0))}</td>
+                    <td style="text-align:center;">{oferta.get('calificacion', 0)}%</td>
+                    <td style="text-align:center;">{cumple}</td>
+                </tr>
+            '''
+        
+        # Recomendación basada en el ganador
+        ganador = ofertas_ordenadas[0] if ofertas_ordenadas else None
+        recomendacion = ""
+        if ganador:
+            recomendacion = f'''<p>Con base en la evaluación realizada, se recomienda adjudicar el contrato al proponente 
+            <strong>{ganador.get('proveedor_nombre', '')}</strong>, identificado con documento <strong>{ganador.get('proveedor_documento', '')}</strong>, 
+            por cumplir con todos los requisitos habilitantes y obtener el mayor puntaje 
+            en la evaluación ({ganador.get('calificacion', 0)}%), con una propuesta por valor de <strong>{formato_moneda(ganador.get('valor_ofertado', 0))}</strong>.</p>'''
+    else:
+        ofertas_html = f'''
+            <tr>
+                <td>{nombre_proveedor}</td>
+                <td style="text-align:center;">-</td>
+                <td style="text-align:right;">{formato_moneda(proceso.get('valor_presupuestado', 0))}</td>
+                <td style="text-align:center;">100%</td>
+                <td style="text-align:center;">SÍ</td>
+            </tr>
+        '''
+        recomendacion = f'''<p>Con base en la evaluación realizada, se recomienda adjudicar el contrato al proponente 
+            <strong>{nombre_proveedor}</strong>, por cumplir con todos los requisitos habilitantes y obtener el mayor puntaje 
+            en la evaluación técnica y económica, con una propuesta por valor de <strong>{formato_moneda(proceso.get('valor_presupuestado', 0))}</strong>.</p>'''
+    
     return f'''
     <!DOCTYPE html>
     <html lang="es">
@@ -1157,43 +1205,40 @@ def plantilla_evaluacion_resultados(proceso: Dict, entidad: Dict, proveedor: Dic
         </div>
         
         <div class="seccion">
-            <div class="seccion-titulo">1. VERIFICACIÓN DE REQUISITOS HABILITANTES</div>
+            <div class="seccion-titulo">1. CRITERIOS DE EVALUACIÓN</div>
             <table class="tabla">
-                <tr><th>Requisito</th><th>{nombre_proveedor}</th></tr>
-                <tr><td>Propuesta económica firmada</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>Fotocopia documento de identidad</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>RUT actualizado</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>Certificado Contraloría</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>Certificado Procuraduría</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>Certificado Policía</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr><td>Certificación bancaria</td><td style="text-align:center;">CUMPLE</td></tr>
-                <tr class="total-fila"><td>RESULTADO</td><td style="text-align:center;">HABILITADO</td></tr>
+                <tr><th>Criterio</th><th>Peso</th></tr>
+                <tr><td>Cumplimiento requisitos habilitantes</td><td style="text-align:center;">Habilitante</td></tr>
+                <tr><td>Precio más favorable</td><td style="text-align:center;">70%</td></tr>
+                <tr><td>Garantía ofrecida</td><td style="text-align:center;">20%</td></tr>
+                <tr><td>Plazo de entrega</td><td style="text-align:center;">10%</td></tr>
             </table>
         </div>
         
         <div class="seccion">
-            <div class="seccion-titulo">2. EVALUACIÓN TÉCNICA Y ECONÓMICA</div>
+            <div class="seccion-titulo">2. CUADRO DE EVALUACIÓN DE OFERTAS</div>
             <table class="tabla">
-                <tr><th>Criterio</th><th>Puntaje Máx.</th><th>{nombre_proveedor}</th></tr>
-                <tr><td>Precio más favorable</td><td style="text-align:center;">70</td><td style="text-align:center;">70</td></tr>
-                <tr><td>Cumplimiento documentación</td><td style="text-align:center;">20</td><td style="text-align:center;">20</td></tr>
-                <tr><td>Garantía ofrecida</td><td style="text-align:center;">10</td><td style="text-align:center;">10</td></tr>
-                <tr class="total-fila"><td>TOTAL</td><td style="text-align:center;">100</td><td style="text-align:center;">100</td></tr>
+                <tr>
+                    <th>Proponente</th>
+                    <th>Documento</th>
+                    <th>Valor Ofertado</th>
+                    <th>Calificación</th>
+                    <th>Cumple</th>
+                </tr>
+                {ofertas_html}
             </table>
         </div>
         
         <div class="seccion">
             <div class="seccion-titulo">3. RECOMENDACIÓN</div>
-            <p>Con base en la evaluación realizada, se recomienda adjudicar el contrato al proponente 
-            <strong>{nombre_proveedor}</strong>, por cumplir con todos los requisitos habilitantes y obtener el mayor puntaje 
-            en la evaluación técnica y económica, con una propuesta por valor de <strong>{formato_moneda(proceso.get('valor_presupuestado', 0))}</strong>.</p>
+            {recomendacion}
         </div>
         
         <div class="lugar-fecha">
             {entidad.get('municipio', '')}, {formato_fecha(proceso.get('fecha_cierre', ''))}
         </div>
         
-        {generar_firma_unica({'nombre': entidad.get('rector_nombre', ''), 'cedula': entidad.get('rector_cedula', '')}, entidad, entidad.get('logo_firma_rector'))}
+        {generar_firma_unica({'nombre': proceso.get('evaluador_nombre', entidad.get('rector_nombre', '')), 'cedula': proceso.get('evaluador_cedula', entidad.get('rector_cedula', ''))}, entidad, entidad.get('logo_firma_rector'))}
     </body>
     </html>
     '''
