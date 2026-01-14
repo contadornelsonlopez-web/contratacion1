@@ -1748,8 +1748,8 @@ const ProcesosModule = ({ api }) => {
       p.objeto_contrato?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const formatCurrency = (value) => { return formatMoney(value); };// Backup:
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(value);
+  const formatCurrency = (value) => {
+    return formatMoney(value);
   };
 
   if (!api || typeof api.get !== 'function') {
