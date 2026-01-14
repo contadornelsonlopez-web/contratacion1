@@ -1365,37 +1365,63 @@ const EntidadesModule = ({ api }) => {
 // ==================== MAIN APP ====================
 export default function App() {
   const [token, setToken] = useState(null);
+  const [user, setUser] = useState(null);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [api, setApi] = useState(null);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem("auth_token");
-    if (saved) {
-      const newApi = createApi(saved);
-      setToken(saved);
+    const savedToken = localStorage.getItem("auth_token");
+    const savedUser = localStorage.getItem("auth_user");
+    if (savedToken && savedUser) {
+      const newApi = createApi(savedToken);
+      setToken(savedToken);
+      setUser(JSON.parse(savedUser));
       setApi(newApi);
-      setIsReady(true);
+      // Verify token is still valid
+      newApi.get("/auth/me").then(response => {
+        setUser(response.data);
+        localStorage.setItem("auth_user", JSON.stringify(response.data));
+        setIsReady(true);
+      }).catch(() => {
+        // Token expired, clear storage
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("auth_user");
+        setToken(null);
+        setUser(null);
+        setApi(null);
+      });
     }
   }, []);
 
-  const handleLogin = (newToken) => {
+  const handleLogin = (newToken, userData) => {
     const newApi = createApi(newToken);
     setToken(newToken);
+    setUser(userData);
     setApi(newApi);
     setIsReady(true);
     localStorage.setItem("auth_token", newToken);
+    localStorage.setItem("auth_user", JSON.stringify(userData));
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      if (api) {
+        await api.post("/auth/logout");
+      }
+    } catch (e) {
+      // Ignore logout errors
+    }
     setToken(null);
+    setUser(null);
     setApi(null);
     setIsReady(false);
     localStorage.removeItem("auth_token");
+    localStorage.removeItem("auth_user");
     toast.success("Sesión cerrada");
   };
 
-  if (!isReady || !token || !api) {
+  if (!isReady || !token || !api || !user) {
     return (
       <>
         <Toaster position="top-right" richColors />
@@ -1407,12 +1433,13 @@ export default function App() {
   return (
     <>
       <Toaster position="top-right" richColors />
-      <AuthContext.Provider value={{ token, api }}>
+      <AuthContext.Provider value={{ token, api, user }}>
         <div className="flex h-screen bg-slate-100">
           <Sidebar
             activeSection={activeSection}
             setActiveSection={setActiveSection}
             onLogout={handleLogout}
+            user={user}
           />
           <main className="flex-1 overflow-auto p-6">
             {activeSection === "dashboard" && <Dashboard api={api} />}
@@ -1421,6 +1448,7 @@ export default function App() {
             {activeSection === "entidades" && <EntidadesModule api={api} />}
             {activeSection === "procesos" && <ProcesosModule api={api} />}
             {activeSection === "plantillas" && <PlantillasModule api={api} />}
+            {activeSection === "usuarios" && user?.rol === "admin" && <UsuariosModule api={api} />}
           </main>
         </div>
       </AuthContext.Provider>
