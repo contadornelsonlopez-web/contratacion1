@@ -1523,15 +1523,54 @@ const ProcesosModule = ({ api }) => {
 
   const handleVerFormatos = async (proceso) => {
     setSelectedProceso(proceso);
+    setFormatoViewer(null);
     setFormatosDialogOpen(true);
   };
 
   const handleVerFormato = async (formatoId) => {
     try {
-      const response = await api.get(`/procesos/${selectedProceso.id}/formato/${formatoId}`);
-      setFormatoViewer(response.data);
+      // Obtener el HTML renderizado del formato
+      const response = await api.get(`/procesos/${selectedProceso.id}/formato/${formatoId}/html`, {
+        responseType: 'text'
+      });
+      setFormatoViewer({
+        formatoId,
+        procesoId: selectedProceso.id,
+        htmlContent: response.data
+      });
     } catch (error) {
       toast.error("Error al cargar formato");
+    }
+  };
+
+  const handleDownloadPDF = async (formatoId) => {
+    try {
+      toast.info("Generando PDF...");
+      const response = await api.get(`/procesos/${selectedProceso.id}/formato/${formatoId}/pdf`, {
+        responseType: 'blob'
+      });
+      
+      // Crear URL y descargar
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      
+      // Obtener nombre del archivo del header o usar uno por defecto
+      const contentDisposition = response.headers['content-disposition'];
+      let filename = `formato_${formatoId}.pdf`;
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+        if (filenameMatch) filename = filenameMatch[1];
+      }
+      
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success("PDF descargado exitosamente");
+    } catch (error) {
+      toast.error("Error al descargar PDF");
     }
   };
 
