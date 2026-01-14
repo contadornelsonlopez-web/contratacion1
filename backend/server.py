@@ -15,6 +15,7 @@ import secrets
 import base64
 import shutil
 import io
+import hashlib
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -34,12 +35,18 @@ app = FastAPI(title="Sistema de Contratación Pública")
 # Create router with /api prefix
 api_router = APIRouter(prefix="/api")
 
-# Hardcoded credentials
-VALID_USERNAME = "gerencia@afinsas"
-VALID_PASSWORD = "98564132"
+# Password hashing functions
+def hash_password(password: str) -> str:
+    """Hash password using SHA-256 with salt"""
+    salt = "contratacion_publica_salt_2024"
+    return hashlib.sha256(f"{password}{salt}".encode()).hexdigest()
 
-# Simple token for session
-VALID_TOKEN = "contratacion_publica_token_2024"
+def verify_password(password: str, hashed: str) -> bool:
+    """Verify password against hash"""
+    return hash_password(password) == hashed
+
+# Token storage (in-memory for simplicity, tokens are associated with user_id)
+active_tokens = {}
 
 async def verify_token(authorization: Optional[str] = Header(None)):
     if not authorization:
@@ -51,12 +58,32 @@ async def verify_token(authorization: Optional[str] = Header(None)):
     # Support both "Bearer token" and just "token"
     token = authorization.replace("Bearer ", "") if authorization.startswith("Bearer ") else authorization
     
-    if token != VALID_TOKEN:
+    # Check if token exists in active tokens
+    if token not in active_tokens:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token inválido"
+            detail="Token inválido o expirado"
         )
     return token
+
+async def get_current_user(authorization: Optional[str] = Header(None)):
+    """Get current user from token"""
+    token = await verify_token(authorization)
+    user_id = active_tokens.get(token)
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Token inválido")
+    
+    user = await db.usuarios.find_one({"id": user_id}, {"_id": 0, "password": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")
+    return user
+
+async def require_admin(authorization: Optional[str] = Header(None)):
+    """Verify user is admin"""
+    user = await get_current_user(authorization)
+    if user.get("rol") != "admin":
+        raise HTTPException(status_code=403, detail="Acceso denegado. Se requiere rol de administrador")
+    return user
 
 # ==================== MODELS ====================
 
