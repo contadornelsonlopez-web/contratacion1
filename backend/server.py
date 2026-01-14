@@ -743,12 +743,51 @@ class ProcesoUpdate(BaseModel):
     proveedor_adjudicado_id: Optional[str] = None
     proveedor_adjudicado_tipo: Optional[str] = None
     items: Optional[List[ItemCotizacion]] = None
+    ofertas: Optional[List[OfertaEvaluacion]] = None
     rubro_presupuestal: Optional[str] = None
     fuente_recursos: Optional[str] = None
     evaluador_nombre: Optional[str] = None
     evaluador_cedula: Optional[str] = None
     interventor_nombre: Optional[str] = None
     interventor_cedula: Optional[str] = None
+
+# ==================== BUSCAR PROVEEDOR POR DOCUMENTO ====================
+
+@api_router.get("/proveedores/buscar/{documento}")
+async def buscar_proveedor_por_documento(documento: str, token: str = Depends(verify_token)):
+    """Busca un proveedor (natural o jurídico) por su documento/NIT"""
+    # Limpiar documento (solo números)
+    doc_limpio = ''.join(filter(str.isdigit, documento))
+    
+    # Buscar en personas naturales
+    persona_natural = await db.personas_naturales.find_one(
+        {"cedula": {"$regex": doc_limpio}}, 
+        {"_id": 0}
+    )
+    if persona_natural:
+        return {
+            "encontrado": True,
+            "tipo": "natural",
+            "id": persona_natural["id"],
+            "documento": persona_natural["cedula"],
+            "nombre": f"{persona_natural['nombres']} {persona_natural['apellidos']}"
+        }
+    
+    # Buscar en personas jurídicas
+    persona_juridica = await db.personas_juridicas.find_one(
+        {"identificacion": {"$regex": doc_limpio}}, 
+        {"_id": 0}
+    )
+    if persona_juridica:
+        return {
+            "encontrado": True,
+            "tipo": "juridica",
+            "id": persona_juridica["id"],
+            "documento": persona_juridica["identificacion"],
+            "nombre": persona_juridica["razon_social"]
+        }
+    
+    return {"encontrado": False, "mensaje": "Proveedor no encontrado"}
 
 async def generar_numero_proceso(entidad_id: str, vigencia: str) -> str:
     """Genera número de proceso como: VIGENCIA-CONSECUTIVO-NIT"""
