@@ -196,3 +196,5 @@ agent_communication:
     message: "✅ BACKEND TESTING COMPLETE - All 10 test cases passed successfully! User management system is fully functional: Admin authentication, user CRUD operations, role-based access control, user activation/deactivation, and proper security restrictions all working correctly. Backend APIs are ready for production use."
   - agent: "main"
     message: "Fixed two issues: 1) PDF generation - installed missing dependencies (cssselect2, fonttools, pydyf, Pyphen, tinyhtml5). 2) Process editing - added edit functionality for processes in 'borrador' status. Please test PDF download and process editing."
+  - agent: "testing"
+    message: "✅ PDF GENERATION AND PROCESS EDITING TESTS COMPLETE - All 7 test cases passed! 1) PDF Generation: Fixed missing system libraries (libpangoft2-1.0-0, libpangocairo-1.0-0, libgdk-pixbuf2.0-0). Successfully tested PDF generation for multiple formats (1-6), all generating valid PDFs. 2) Process Editing: PUT /api/procesos/{id} working correctly - can update proceso fields (objeto_contrato, valor_presupuestado, plazo_dias, items) and changes persist properly. Both fixes are working as expected."
