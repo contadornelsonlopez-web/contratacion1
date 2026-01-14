@@ -730,6 +730,151 @@ async def get_formato_pdf(proceso_id: str, formato_id: int, token: str = Depends
         logger.error(f"Error generando PDF: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error generando PDF: {str(e)}")
 
+# ==================== EDITOR DE PLANTILLAS ====================
+
+# Lista de variables disponibles para cada formato
+VARIABLES_PLANTILLAS = {
+    "entidad": ["nombre", "nit", "municipio", "direccion", "telefono", "correo", "rector_nombre", "rector_cedula", "logo_entidad", "logo_firma_rector"],
+    "proceso": ["numero_proceso", "objeto_contrato", "valor_presupuestado", "plazo_dias", "fecha_apertura", "fecha_cierre", "fecha_adjudicacion", "fecha_inicio_contrato", "fecha_fin_contrato", "cdp_numero", "rubro_presupuestal", "fuente_recursos", "vigencia", "tipo_contrato", "estado"],
+    "proveedor": ["nombres", "apellidos", "cedula", "razon_social", "identificacion", "representante_legal_nombre", "representante_legal_cedula", "direccion", "telefono", "correo"],
+    "items": ["descripcion", "cantidad", "unidad", "valor_unitario", "valor_total"]
+}
+
+@api_router.get("/plantillas")
+async def get_plantillas_lista(token: str = Depends(verify_token)):
+    """Obtiene la lista de plantillas con su estado (personalizada o por defecto)"""
+    plantillas_db = await db.plantillas.find({}, {"_id": 0}).to_list(100)
+    plantillas_ids = {p['formato_id'] for p in plantillas_db}
+    
+    resultado = []
+    for formato in FORMATOS_LISTA:
+        resultado.append({
+            "id": formato["id"],
+            "codigo": formato["codigo"],
+            "nombre": formato["nombre"],
+            "personalizada": formato["id"] in plantillas_ids
+        })
+    
+    return resultado
+
+@api_router.get("/plantillas/variables")
+async def get_variables_disponibles(token: str = Depends(verify_token)):
+    """Obtiene la lista de variables disponibles para usar en plantillas"""
+    return VARIABLES_PLANTILLAS
+
+@api_router.get("/plantillas/{formato_id}")
+async def get_plantilla(formato_id: int, token: str = Depends(verify_token)):
+    """Obtiene el HTML de una plantilla específica"""
+    from plantillas_html import PLANTILLAS, CSS_ESTILOS
+    
+    # Verificar que el formato existe
+    if formato_id < 1 or formato_id > 24:
+        raise HTTPException(status_code=404, detail="Formato no encontrado")
+    
+    # Buscar en BD primero
+    plantilla_db = await db.plantillas.find_one({"formato_id": formato_id}, {"_id": 0})
+    
+    if plantilla_db:
+        return {
+            "formato_id": formato_id,
+            "html": plantilla_db["html"],
+            "css": plantilla_db.get("css", CSS_ESTILOS),
+            "personalizada": True,
+            "updated_at": plantilla_db.get("updated_at")
+        }
+    
+    # Si no existe en BD, generar plantilla por defecto con datos de ejemplo
+    plantilla_fn = PLANTILLAS.get(formato_id)
+    if not plantilla_fn:
+        raise HTTPException(status_code=404, detail="Plantilla no encontrada")
+    
+    # Datos de ejemplo para mostrar la plantilla
+    proceso_ejemplo = {
+        "numero_proceso": "{{numero_proceso}}",
+        "objeto_contrato": "{{objeto_contrato}}",
+        "valor_presupuestado": 1000000,
+        "plazo_dias": 30,
+        "fecha_apertura": "2025-01-15",
+        "fecha_cierre": "2025-01-20",
+        "cdp_numero": "{{cdp_numero}}",
+        "rubro_presupuestal": "{{rubro_presupuestal}}",
+        "fuente_recursos": "{{fuente_recursos}}",
+        "vigencia": "2025",
+        "tipo_contrato": "Suministro",
+        "estado": "Borrador"
+    }
+    entidad_ejemplo = {
+        "nombre": "{{entidad.nombre}}",
+        "nit": "{{entidad.nit}}",
+        "municipio": "{{entidad.municipio}}",
+        "direccion": "{{entidad.direccion}}",
+        "telefono": "{{entidad.telefono}}",
+        "correo": "{{entidad.correo}}",
+        "rector_nombre": "{{entidad.rector_nombre}}",
+        "rector_cedula": "{{entidad.rector_cedula}}"
+    }
+    
+    html_generado = plantilla_fn(proceso_ejemplo, entidad_ejemplo, {}, [])
+    
+    return {
+        "formato_id": formato_id,
+        "html": html_generado,
+        "css": CSS_ESTILOS,
+        "personalizada": False,
+        "updated_at": None
+    }
+
+@api_router.put("/plantillas/{formato_id}")
+async def guardar_plantilla(formato_id: int, data: dict, token: str = Depends(verify_token)):
+    """Guarda una plantilla personalizada"""
+    if formato_id < 1 or formato_id > 24:
+        raise HTTPException(status_code=404, detail="Formato no encontrado")
+    
+    html_content = data.get("html", "")
+    css_content = data.get("css", "")
+    
+    if not html_content:
+        raise HTTPException(status_code=400, detail="El HTML no puede estar vacío")
+    
+    plantilla_data = {
+        "formato_id": formato_id,
+        "html": html_content,
+        "css": css_content,
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Upsert: actualizar si existe, crear si no
+    await db.plantillas.update_one(
+        {"formato_id": formato_id},
+        {"$set": plantilla_data},
+        upsert=True
+    )
+    
+    return {"message": "Plantilla guardada exitosamente", "formato_id": formato_id}
+
+@api_router.delete("/plantillas/{formato_id}")
+async def restaurar_plantilla(formato_id: int, token: str = Depends(verify_token)):
+    """Restaura una plantilla a su versión por defecto (elimina la personalizada)"""
+    if formato_id < 1 or formato_id > 24:
+        raise HTTPException(status_code=404, detail="Formato no encontrado")
+    
+    result = await db.plantillas.delete_one({"formato_id": formato_id})
+    
+    if result.deleted_count == 0:
+        return {"message": "La plantilla ya usa la versión por defecto"}
+    
+    return {"message": "Plantilla restaurada a la versión por defecto"}
+
+@api_router.post("/plantillas/{formato_id}/preview")
+async def preview_plantilla(formato_id: int, data: dict, token: str = Depends(verify_token)):
+    """Genera una vista previa de la plantilla con datos de ejemplo"""
+    html_content = data.get("html", "")
+    
+    if not html_content:
+        raise HTTPException(status_code=400, detail="El HTML no puede estar vacío")
+    
+    return HTMLResponse(content=html_content)
+
 # ==================== ROOT ENDPOINT ====================
 
 @api_router.get("/")
