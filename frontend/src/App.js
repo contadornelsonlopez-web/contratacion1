@@ -987,9 +987,9 @@ const PersonasJuridicasSection = ({ api }) => {
                   <div className="space-y-2">
                     <Label>Cédula del Representante *</Label>
                     <Input
-                      value={formData.representante_legal_cedula}
-                      onChange={(e) => setFormData({ ...formData, representante_legal_cedula: e.target.value })}
-                      placeholder="00.000.000"
+                      value={formatCedula(formData.representante_legal_cedula)}
+                      onChange={(e) => setFormData({ ...formData, representante_legal_cedula: cleanNumber(e.target.value) })}
+                      placeholder="12.345.678"
                       required
                       data-testid="juridica-rep-cedula"
                     />
