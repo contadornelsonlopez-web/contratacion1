@@ -2068,3 +2068,251 @@ const FormatoViewer = ({ formato }) => {
     </div>
   );
 };
+
+// ==================== PLANTILLAS MODULE ====================
+const PlantillasModule = ({ api }) => {
+  const [plantillas, setPlantillas] = useState([]);
+  const [selectedPlantilla, setSelectedPlantilla] = useState(null);
+  const [htmlContent, setHtmlContent] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [variables, setVariables] = useState({});
+  const [previewHtml, setPreviewHtml] = useState("");
+
+  useEffect(() => {
+    fetchPlantillas();
+    fetchVariables();
+  }, []);
+
+  const fetchPlantillas = async () => {
+    try {
+      const response = await api.get("/plantillas");
+      setPlantillas(response.data);
+    } catch (error) {
+      toast.error("Error al cargar plantillas");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchVariables = async () => {
+    try {
+      const response = await api.get("/plantillas/variables");
+      setVariables(response.data);
+    } catch (error) {
+      console.error("Error loading variables:", error);
+    }
+  };
+
+  const handleSelectPlantilla = async (plantilla) => {
+    try {
+      setSelectedPlantilla(plantilla);
+      const response = await api.get(`/plantillas/${plantilla.id}`);
+      setHtmlContent(response.data.html);
+      setPreviewHtml(response.data.html);
+    } catch (error) {
+      toast.error("Error al cargar plantilla");
+    }
+  };
+
+  const handleEditorChange = (value) => {
+    setHtmlContent(value || "");
+  };
+
+  const handlePreview = () => {
+    setPreviewHtml(htmlContent);
+  };
+
+  const handleSave = async () => {
+    if (!selectedPlantilla) return;
+    
+    setSaving(true);
+    try {
+      await api.put(`/plantillas/${selectedPlantilla.id}`, {
+        html: htmlContent
+      });
+      toast.success("Plantilla guardada exitosamente");
+      fetchPlantillas(); // Refresh list to update "personalizada" status
+    } catch (error) {
+      toast.error("Error al guardar plantilla");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!selectedPlantilla) return;
+    
+    if (!window.confirm("¿Estás seguro de restaurar esta plantilla a su versión original? Se perderán todos los cambios personalizados.")) {
+      return;
+    }
+    
+    try {
+      await api.delete(`/plantillas/${selectedPlantilla.id}`);
+      toast.success("Plantilla restaurada a la versión original");
+      // Reload the default template
+      const response = await api.get(`/plantillas/${selectedPlantilla.id}`);
+      setHtmlContent(response.data.html);
+      setPreviewHtml(response.data.html);
+      fetchPlantillas();
+    } catch (error) {
+      toast.error("Error al restaurar plantilla");
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-10">Cargando plantillas...</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">Editor de Plantillas</h1>
+          <p className="text-slate-500">Personaliza los 24 formatos de contratación</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-12 gap-4">
+        {/* Lista de plantillas */}
+        <Card className="col-span-3">
+          <CardHeader className="py-3">
+            <CardTitle className="text-sm">24 Formatos</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <ScrollArea className="h-[600px]">
+              <div className="space-y-1 p-2">
+                {plantillas.map((plantilla) => (
+                  <button
+                    key={plantilla.id}
+                    onClick={() => handleSelectPlantilla(plantilla)}
+                    className={`w-full flex items-center gap-2 p-2 rounded-lg text-left text-sm transition-colors
+                      ${selectedPlantilla?.id === plantilla.id 
+                        ? 'bg-blue-100 text-blue-700' 
+                        : 'hover:bg-slate-100'}`}
+                  >
+                    <span className="w-7 h-7 flex items-center justify-center bg-slate-200 text-slate-600 rounded-full text-xs font-bold">
+                      {plantilla.id}
+                    </span>
+                    <span className="flex-1 truncate">{plantilla.nombre}</span>
+                    {plantilla.personalizada && (
+                      <Badge variant="secondary" className="text-xs">Editada</Badge>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+
+        {/* Editor y Preview */}
+        <div className="col-span-9 space-y-4">
+          {selectedPlantilla ? (
+            <>
+              {/* Toolbar */}
+              <Card>
+                <CardContent className="py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Code className="w-5 h-5 text-blue-600" />
+                    <span className="font-semibold">{selectedPlantilla.codigo} - {selectedPlantilla.nombre}</span>
+                    {selectedPlantilla.personalizada && (
+                      <Badge variant="outline" className="text-orange-600 border-orange-300">Personalizada</Badge>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handlePreview}>
+                      <Eye className="w-4 h-4 mr-1" /> Vista Previa
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={handleRestore}>
+                      <RotateCcw className="w-4 h-4 mr-1" /> Restaurar
+                    </Button>
+                    <Button size="sm" onClick={handleSave} disabled={saving} className="bg-green-600 hover:bg-green-700">
+                      <Save className="w-4 h-4 mr-1" /> {saving ? "Guardando..." : "Guardar"}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Variables disponibles */}
+              <Card>
+                <CardContent className="py-2">
+                  <details>
+                    <summary className="cursor-pointer text-sm font-medium text-slate-600">
+                      📋 Variables disponibles (click para expandir)
+                    </summary>
+                    <div className="mt-2 grid grid-cols-4 gap-4 text-xs">
+                      {Object.entries(variables).map(([categoria, vars]) => (
+                        <div key={categoria}>
+                          <div className="font-semibold text-blue-600 mb-1">{categoria}:</div>
+                          <div className="space-y-0.5">
+                            {vars.map(v => (
+                              <code key={v} className="block bg-slate-100 px-1 rounded">{`{${categoria}.${v}}`}</code>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                </CardContent>
+              </Card>
+
+              {/* Editor + Preview side by side */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Editor */}
+                <Card>
+                  <CardHeader className="py-2 border-b">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Code className="w-4 h-4" /> Editor HTML
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0">
+                    <Editor
+                      height="450px"
+                      language="html"
+                      theme="vs-light"
+                      value={htmlContent}
+                      onChange={handleEditorChange}
+                      options={{
+                        minimap: { enabled: false },
+                        fontSize: 12,
+                        wordWrap: "on",
+                        lineNumbers: "on",
+                        scrollBeyondLastLine: false,
+                        automaticLayout: true,
+                      }}
+                    />
+                  </CardContent>
+                </Card>
+
+                {/* Preview */}
+                <Card>
+                  <CardHeader className="py-2 border-b">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Eye className="w-4 h-4" /> Vista Previa
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-0 bg-white">
+                    <iframe
+                      srcDoc={previewHtml}
+                      title="Vista previa"
+                      className="w-full h-[450px] border-0"
+                      sandbox="allow-same-origin"
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+            </>
+          ) : (
+            <Card className="h-[600px] flex items-center justify-center">
+              <div className="text-center text-slate-400">
+                <Code className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                <p className="text-lg">Selecciona una plantilla para editarla</p>
+                <p className="text-sm mt-2">Los cambios se guardarán en la base de datos</p>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
