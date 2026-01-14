@@ -423,14 +423,237 @@ async def get_dashboard_stats(token: str = Depends(verify_token)):
     personas_naturales_count = await db.personas_naturales.count_documents({})
     personas_juridicas_count = await db.personas_juridicas.count_documents({})
     entidades_count = await db.entidades.count_documents({})
+    procesos_count = await db.procesos.count_documents({})
     
     return {
         "vigencias": vigencias_count,
         "personas_naturales": personas_naturales_count,
         "personas_juridicas": personas_juridicas_count,
         "entidades": entidades_count,
-        "proveedores_total": personas_naturales_count + personas_juridicas_count
+        "proveedores_total": personas_naturales_count + personas_juridicas_count,
+        "procesos": procesos_count
     }
+
+# ==================== PROCESOS DE CONTRATACIÓN ====================
+
+# Modelo de Item de Cotización
+class ItemCotizacion(BaseModel):
+    descripcion: str
+    cantidad: int
+    unidad: str
+    valor_unitario: float
+    valor_total: float
+
+# Modelo de Proceso
+class ProcesoContratacion(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    numero_proceso: str = ""
+    vigencia: str
+    entidad_id: str
+    objeto_contrato: str
+    tipo_contrato: str = "Suministro"
+    valor_presupuestado: float
+    cdp_numero: str
+    rcp_numero: Optional[str] = None
+    plazo_dias: int
+    fecha_apertura: str
+    fecha_cierre: str
+    fecha_adjudicacion: Optional[str] = None
+    fecha_inicio_contrato: Optional[str] = None
+    fecha_fin_contrato: Optional[str] = None
+    estado: str = "borrador"
+    proveedor_adjudicado_id: Optional[str] = None
+    proveedor_adjudicado_tipo: Optional[str] = None  # "natural" o "juridica"
+    items: List[ItemCotizacion] = []
+    rubro_presupuestal: str = "2.1.2.02.02.008 Otros bienes transportables"
+    fuente_recursos: str = "Gratuidad"
+    evaluador_nombre: Optional[str] = None
+    evaluador_cedula: Optional[str] = None
+    interventor_nombre: Optional[str] = None
+    interventor_cedula: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ProcesoCreate(BaseModel):
+    vigencia: str
+    entidad_id: str
+    objeto_contrato: str
+    tipo_contrato: str = "Suministro"
+    valor_presupuestado: float
+    cdp_numero: str
+    plazo_dias: int
+    fecha_apertura: str
+    fecha_cierre: str
+    items: List[ItemCotizacion] = []
+    rubro_presupuestal: str = "2.1.2.02.02.008 Otros bienes transportables"
+    fuente_recursos: str = "Gratuidad"
+
+class ProcesoUpdate(BaseModel):
+    objeto_contrato: Optional[str] = None
+    tipo_contrato: Optional[str] = None
+    valor_presupuestado: Optional[float] = None
+    cdp_numero: Optional[str] = None
+    rcp_numero: Optional[str] = None
+    plazo_dias: Optional[int] = None
+    fecha_apertura: Optional[str] = None
+    fecha_cierre: Optional[str] = None
+    fecha_adjudicacion: Optional[str] = None
+    fecha_inicio_contrato: Optional[str] = None
+    fecha_fin_contrato: Optional[str] = None
+    estado: Optional[str] = None
+    proveedor_adjudicado_id: Optional[str] = None
+    proveedor_adjudicado_tipo: Optional[str] = None
+    items: Optional[List[ItemCotizacion]] = None
+    rubro_presupuestal: Optional[str] = None
+    fuente_recursos: Optional[str] = None
+    evaluador_nombre: Optional[str] = None
+    evaluador_cedula: Optional[str] = None
+    interventor_nombre: Optional[str] = None
+    interventor_cedula: Optional[str] = None
+
+async def generar_numero_proceso(entidad_id: str, vigencia: str) -> str:
+    """Genera número de proceso como: VIGENCIA-CONSECUTIVO-NIT"""
+    entidad = await db.entidades.find_one({"id": entidad_id}, {"_id": 0})
+    if not entidad:
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    
+    count = await db.procesos.count_documents({"vigencia": vigencia, "entidad_id": entidad_id})
+    consecutivo = str(count + 1).zfill(3)
+    nit_limpio = entidad['nit'].replace('.', '').replace('-', '')[:9]
+    
+    return f"{vigencia}-{consecutivo}-{nit_limpio}"
+
+@api_router.post("/procesos", response_model=ProcesoContratacion)
+async def create_proceso(proceso_data: ProcesoCreate, token: str = Depends(verify_token)):
+    numero_proceso = await generar_numero_proceso(proceso_data.entidad_id, proceso_data.vigencia)
+    
+    proceso = ProcesoContratacion(
+        numero_proceso=numero_proceso,
+        **proceso_data.model_dump()
+    )
+    doc = proceso.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    # Convert items to dict
+    doc['items'] = [item.model_dump() if hasattr(item, 'model_dump') else item for item in doc['items']]
+    
+    await db.procesos.insert_one(doc)
+    return proceso
+
+@api_router.get("/procesos")
+async def get_procesos(vigencia: Optional[str] = None, entidad_id: Optional[str] = None, token: str = Depends(verify_token)):
+    query = {}
+    if vigencia:
+        query["vigencia"] = vigencia
+    if entidad_id:
+        query["entidad_id"] = entidad_id
+    
+    procesos = await db.procesos.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for p in procesos:
+        serialize_doc(p)
+    return procesos
+
+@api_router.get("/procesos/{proceso_id}")
+async def get_proceso(proceso_id: str, token: str = Depends(verify_token)):
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    if not proceso:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    return serialize_doc(proceso)
+
+@api_router.put("/procesos/{proceso_id}")
+async def update_proceso(proceso_id: str, proceso_data: ProcesoUpdate, token: str = Depends(verify_token)):
+    update_data = {k: v for k, v in proceso_data.model_dump().items() if v is not None}
+    update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    # Convert items if present
+    if 'items' in update_data and update_data['items']:
+        update_data['items'] = [item.model_dump() if hasattr(item, 'model_dump') else item for item in update_data['items']]
+    
+    result = await db.procesos.update_one(
+        {"id": proceso_id},
+        {"$set": update_data}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    return serialize_doc(proceso)
+
+@api_router.delete("/procesos/{proceso_id}")
+async def delete_proceso(proceso_id: str, token: str = Depends(verify_token)):
+    result = await db.procesos.delete_one({"id": proceso_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    return {"message": "Proceso eliminado exitosamente"}
+
+# ==================== FORMATOS ====================
+from formatos import FORMATOS_LISTA, generar_formato
+
+@api_router.get("/formatos")
+async def get_lista_formatos(token: str = Depends(verify_token)):
+    """Obtiene la lista de los 24 formatos disponibles"""
+    return FORMATOS_LISTA
+
+@api_router.get("/procesos/{proceso_id}/formatos")
+async def get_formatos_proceso(proceso_id: str, token: str = Depends(verify_token)):
+    """Obtiene información de todos los formatos disponibles para un proceso"""
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    if not proceso:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    
+    estado = proceso.get('estado', 'borrador')
+    
+    # Determinar disponibilidad de formatos según el estado
+    formatos_disponibles = []
+    for f in FORMATOS_LISTA:
+        disponible = True
+        if f['id'] in [8, 9, 10, 11, 12] and estado in ['borrador', 'publicado']:
+            disponible = False
+        elif f['id'] in [13, 14, 15, 16, 17, 22, 23, 24] and estado not in ['adjudicado', 'en_ejecucion', 'finalizado', 'liquidado']:
+            disponible = False
+        elif f['id'] == 18 and estado not in ['en_ejecucion', 'finalizado', 'liquidado']:
+            disponible = False
+        elif f['id'] in [19, 20] and estado not in ['finalizado', 'liquidado']:
+            disponible = False
+        elif f['id'] == 21 and estado != 'liquidado':
+            disponible = False
+        
+        formatos_disponibles.append({
+            **f,
+            "disponible": disponible
+        })
+    
+    return {
+        "proceso": proceso,
+        "formatos": formatos_disponibles
+    }
+
+@api_router.get("/procesos/{proceso_id}/formato/{formato_id}")
+async def get_formato_detalle(proceso_id: str, formato_id: int, token: str = Depends(verify_token)):
+    """Genera el contenido de un formato específico para un proceso"""
+    proceso = await db.procesos.find_one({"id": proceso_id}, {"_id": 0})
+    if not proceso:
+        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+    
+    entidad = await db.entidades.find_one({"id": proceso['entidad_id']}, {"_id": 0})
+    if not entidad:
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    
+    # Obtener proveedor adjudicado si existe
+    proveedor = None
+    if proceso.get('proveedor_adjudicado_id'):
+        tipo = proceso.get('proveedor_adjudicado_tipo', 'natural')
+        if tipo == 'natural':
+            proveedor = await db.personas_naturales.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+        else:
+            proveedor = await db.personas_juridicas.find_one({"id": proceso['proveedor_adjudicado_id']}, {"_id": 0})
+    
+    items = proceso.get('items', [])
+    
+    formato = generar_formato(formato_id, proceso, entidad, proveedor, items)
+    
+    return formato
 
 # ==================== ROOT ENDPOINT ====================
 
