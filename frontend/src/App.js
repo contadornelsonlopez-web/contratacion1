@@ -53,6 +53,58 @@ const API_BASE = '/api';
 
 console.log('API Base URL:', API_BASE);
 
+// ==================== UTILIDADES DE FORMATO ====================
+
+// Formato de moneda colombiana: $1.234.567,89
+const formatMoney = (value) => {
+  if (value === null || value === undefined || value === "") return "";
+  const num = parseFloat(value);
+  if (isNaN(num)) return value;
+  
+  // Formato colombiano: puntos para miles, coma para decimales
+  const parts = num.toFixed(2).split(".");
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const decPart = parts[1];
+  
+  // Si no hay decimales significativos, no mostrarlos
+  if (decPart === "00") {
+    return `$${intPart}`;
+  }
+  return `$${intPart},${decPart}`;
+};
+
+// Formato de cédula: 12.345.678
+const formatCedula = (value) => {
+  if (!value) return "";
+  // Eliminar cualquier caracter no numérico
+  const cleanValue = String(value).replace(/\D/g, "");
+  // Agregar puntos cada 3 dígitos desde la derecha
+  return cleanValue.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+};
+
+// Formato de NIT: 123.456.789-0 (con dígito de verificación)
+const formatNIT = (value) => {
+  if (!value) return "";
+  const cleanValue = String(value).replace(/\D/g, "");
+  
+  if (cleanValue.length <= 1) return cleanValue;
+  
+  // El último dígito es el de verificación
+  const mainPart = cleanValue.slice(0, -1);
+  const verificationDigit = cleanValue.slice(-1);
+  
+  // Formatear la parte principal con puntos
+  const formattedMain = mainPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  
+  return `${formattedMain}-${verificationDigit}`;
+};
+
+// Función para limpiar formato al guardar (solo números)
+const cleanNumber = (value) => {
+  if (!value) return "";
+  return String(value).replace(/\D/g, "");
+};
+
 // Auth Context
 const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
