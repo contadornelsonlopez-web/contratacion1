@@ -304,15 +304,15 @@ class BackendTester:
         
         result = self.make_request("POST", "/auth/login", login_data, expected_status=401)
         
-        # Check if we got 401 status (which means login was correctly denied)
-        if result.get("error") and "Status 401" in str(result.get("error")):
+        # If we got the expected 401 status, the result will contain the error detail
+        if "detail" in result and "desactivado" in result["detail"]:
             self.log("✅ Deactivated user correctly denied login")
             return True
-        elif "error" in result:
-            self.log(f"❌ Expected 401, but got different error: {result}", "ERROR")
-            return False
+        elif result.get("error") and "Status 401" in str(result.get("error")):
+            self.log("✅ Deactivated user correctly denied login")
+            return True
         else:
-            self.log("❌ Deactivated user should not be able to login", "ERROR")
+            self.log(f"❌ Unexpected response: {result}", "ERROR")
             return False
     
     def test_10_admin_delete_user(self) -> bool:
