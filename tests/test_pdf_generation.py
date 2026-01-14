@@ -229,8 +229,8 @@ class TestHTMLContent:
         assert "DESIGNACIÓN" in html_content or "DESIGNACION" in html_content
         assert "CONSEJO DIRECTIVO" in html_content
     
-    def test_formato_10_html_adjudicacion_content(self, auth_token, proceso_id):
-        """Test that Formato 10 HTML contains adjudication content"""
+    def test_formato_10_html_evaluacion_resultados_content(self, auth_token, proceso_id):
+        """Test that Formato 10 HTML contains evaluation results content"""
         response = requests.get(
             f"{BASE_URL}/api/procesos/{proceso_id}/formato/10/html",
             headers={"Authorization": f"Bearer {auth_token}"}
@@ -239,9 +239,9 @@ class TestHTMLContent:
         assert response.status_code == 200
         html_content = response.text.upper()
         
-        # Check for key adjudication elements
-        assert "ADJUDICACIÓN" in html_content or "ADJUDICACION" in html_content
-        assert "ACTA" in html_content
+        # Check for key evaluation results elements (Formato 10 is "Evaluación y Publicación Resultados")
+        assert "EVALUACIÓN" in html_content or "EVALUACION" in html_content
+        assert "RESULTADOS" in html_content or "PROPONENTE" in html_content
 
 
 class TestAllFormatosPDF:
