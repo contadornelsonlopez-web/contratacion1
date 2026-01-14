@@ -23,8 +23,17 @@ def formato_fecha(fecha_str: str) -> str:
         return fecha_str
 
 def formato_moneda(valor: float) -> str:
-    """Formatea valor como moneda colombiana"""
-    return f"${valor:,.0f}".replace(',', '.')
+    """Formatea valor como moneda colombiana: $1.234.567,89"""
+    if valor is None:
+        return "$0"
+    # Separar parte entera y decimal
+    parts = f"{valor:,.2f}".split(".")
+    int_part = parts[0].replace(",", ".")  # Puntos para miles
+    dec_part = parts[1] if len(parts) > 1 else "00"
+    # Si no hay decimales significativos, no mostrarlos
+    if dec_part == "00":
+        return f"${int_part}"
+    return f"${int_part},{dec_part}"
 
 def numero_a_letras(numero: float) -> str:
     """Convierte número a letras (simplificado)"""
