@@ -419,35 +419,23 @@ p, .parrafo {
 '''
 
 def generar_encabezado(entidad: Dict, numero_proceso: str, titulo_formato: str, logo_entidad: str = None) -> str:
-    logo_html = f'<img src="{logo_entidad}" class="logo" alt="Logo">' if logo_entidad else ''
+    """Genera el encabezado único que se repite en TODAS las páginas del documento"""
+    logo_html = f'<img src="{logo_entidad}" class="logo" alt="Logo">' if logo_entidad else '<div style="width:70px;"></div>'
     
     return f'''
-    <!-- Encabezado running que se repite en cada página -->
+    <!-- Encabezado único que se repite en TODAS las páginas -->
     <div class="encabezado-running">
-        <div class="logo-container">
+        <div class="header-content">
             {logo_html}
-            <div>
+            <div class="header-center">
                 <h1>{entidad.get('nombre', '')}</h1>
+                <div class="entidad-info">NIT: {entidad.get('nit', '')} - {entidad.get('municipio', '')}</div>
                 <h2>{titulo_formato}</h2>
-                <div class="entidad-info">No. {numero_proceso}</div>
+                <div class="proceso-num">No. {numero_proceso}</div>
             </div>
             {logo_html}
         </div>
     </div>
-    
-    <!-- Encabezado principal de la primera página -->
-    <div class="encabezado">
-        <div class="logo-container">
-            {logo_html}
-            <div>
-                <h1>{entidad.get('nombre', '')}</h1>
-                <div class="entidad-info">NIT: {entidad.get('nit', '')}</div>
-                <div class="entidad-info">{entidad.get('municipio', '')} - {entidad.get('direccion', '')}</div>
-            </div>
-            {logo_html}
-        </div>
-    </div>
-    <div class="titulo-documento">{titulo_formato}<br>No. {numero_proceso}</div>
     '''
 
 def generar_firmas_dobles(rector: Dict, contratista: Dict, entidad: Dict, firma_rector: str = None) -> str:
