@@ -591,6 +591,7 @@ async def delete_proceso(proceso_id: str, token: str = Depends(verify_token)):
 
 # ==================== FORMATOS ====================
 from formatos import FORMATOS_LISTA, generar_formato
+from plantillas_html import generar_html_formato
 
 @api_router.get("/formatos")
 async def get_lista_formatos(token: str = Depends(verify_token)):
