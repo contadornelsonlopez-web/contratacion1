@@ -100,11 +100,12 @@ const LoginPage = ({ onLogin }) => {
     try {
       const response = await axios.post(`${API_BASE}/auth/login`, { username, password });
       if (response.data.message === "Login exitoso") {
-        onLogin(response.data.token);
-        toast.success("Bienvenido al Sistema de Contratación Pública");
+        onLogin(response.data.token, response.data.user);
+        toast.success(`Bienvenido, ${response.data.user.nombre}`);
       }
     } catch (error) {
-      toast.error("Credenciales inválidas");
+      const message = error.response?.data?.detail || "Credenciales inválidas";
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -157,8 +158,9 @@ const LoginPage = ({ onLogin }) => {
 };
 
 // ==================== SIDEBAR COMPONENT ====================
-const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
+const Sidebar = ({ activeSection, setActiveSection, onLogout, user }) => {
   const [collapsed, setCollapsed] = useState(false);
+  const isAdmin = user?.rol === "admin";
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -167,6 +169,7 @@ const Sidebar = ({ activeSection, setActiveSection, onLogout }) => {
     { id: "entidades", label: "Entidades", icon: Building2 },
     { id: "procesos", label: "Procesos", icon: FileText },
     { id: "plantillas", label: "Plantillas", icon: Code },
+    ...(isAdmin ? [{ id: "usuarios", label: "Usuarios", icon: User }] : []),
   ];
 
   return (
