@@ -45,6 +45,7 @@ import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Editor from "@monaco-editor/react";
 
 // Use relative URLs for API calls (works when frontend and backend share same domain)
 // This avoids Mixed Content issues in the Emergent preview environment
