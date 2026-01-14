@@ -170,8 +170,12 @@ const LoginPage = ({ onLogin }) => {
     <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
-            <Briefcase className="w-8 h-8 text-white" />
+          <div className="mx-auto mb-4">
+            <img 
+              src={LOGO_AFINSAS} 
+              alt="AFINSAS Logo" 
+              className="w-24 h-24 object-contain mx-auto"
+            />
           </div>
           <CardTitle className="text-2xl">Sistema de Contratación Pública</CardTitle>
           <CardDescription>Ingrese sus credenciales para acceder</CardDescription>
