@@ -1044,7 +1044,7 @@ async def buscar_proveedor_por_documento(documento: str, token: str = Depends(ve
     # Limpiar documento (solo números)
     doc_limpio = ''.join(filter(str.isdigit, documento))
     
-    # Buscar en personas naturales
+    # Buscar en personas naturales por cédula
     persona_natural = await db.personas_naturales.find_one(
         {"cedula": {"$regex": doc_limpio}}, 
         {"_id": 0}
@@ -1058,11 +1058,22 @@ async def buscar_proveedor_por_documento(documento: str, token: str = Depends(ve
             "nombre": f"{persona_natural['nombres']} {persona_natural['apellidos']}"
         }
     
-    # Buscar en personas jurídicas
+    # Buscar en personas jurídicas - primero por documento original (con guión)
     persona_juridica = await db.personas_juridicas.find_one(
-        {"identificacion": {"$regex": doc_limpio}}, 
+        {"identificacion": documento}, 
         {"_id": 0}
     )
+    
+    # Si no encuentra, buscar por número sin guión
+    if not persona_juridica:
+        # Buscar documentos que contengan los dígitos
+        personas_juridicas = await db.personas_juridicas.find({}, {"_id": 0}).to_list(1000)
+        for pj in personas_juridicas:
+            nit_limpio = ''.join(filter(str.isdigit, pj.get('identificacion', '')))
+            if nit_limpio == doc_limpio or doc_limpio in nit_limpio:
+                persona_juridica = pj
+                break
+    
     if persona_juridica:
         return {
             "encontrado": True,
