@@ -2317,12 +2317,7 @@ const ProcesosModule = ({ api }) => {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="borrador">Borrador</SelectItem>
-                            <SelectItem value="publicado">Publicado</SelectItem>
-                            <SelectItem value="en_evaluacion">En Evaluación</SelectItem>
-                            <SelectItem value="adjudicado">Adjudicado</SelectItem>
-                            <SelectItem value="en_ejecucion">En Ejecución</SelectItem>
-                            <SelectItem value="finalizado">Finalizado</SelectItem>
-                            <SelectItem value="liquidado">Liquidado</SelectItem>
+                            <SelectItem value="definitivo">Definitivo</SelectItem>
                           </SelectContent>
                         </Select>
                         <Button variant="ghost" size="icon" onClick={() => handleDelete(proceso.id)}>
