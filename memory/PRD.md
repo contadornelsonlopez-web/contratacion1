@@ -123,7 +123,7 @@ Sistema completo de gestión de contratación pública para instituciones educat
 - [ ] Multi-usuario con roles
 
 ## Información del Entorno
-- **URL Preview**: https://vendor-setup-1.preview.emergentagent.com
+- **URL Preview**: https://title-page-verify.preview.emergentagent.com
 - **Backend Port**: 8001
 - **Frontend Port**: 3000
 - **MongoDB**: localhost:27017
