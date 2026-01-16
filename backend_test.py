@@ -1091,26 +1091,26 @@ class BackendTester:
 
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
-        self.log("🚀 Starting Backend API Tests - Sistema de Procesos Verification")
+        self.log("🚀 Starting Backend API Tests - Excel Import Functionality Verification")
         self.log(f"Backend URL: {BACKEND_URL}")
         self.log("Testing specific requirements:")
         self.log("  1. Login como admin (gerencia@afinsas / 98564132)")
-        self.log("  2. Obtener un proceso existente y verificar que TODOS los 24 formatos están disponibles")
-        self.log("  3. Verificar que se puede cambiar el estado del proceso a 'definitivo'")
-        self.log("  4. Verificar que los formatos siguen generando PDF correctamente")
+        self.log("  2. Descargar plantilla de ejemplo para personas-naturales")
+        self.log("  3. Descargar plantilla de ejemplo para personas-juridicas")
+        self.log("  4. Descargar plantilla de ejemplo para entidades")
+        self.log("  5. Verificar que las plantillas son archivos Excel válidos")
+        self.log("  6. Importar las plantillas descargadas y verificar que se importan correctamente")
         self.log("")
         
         tests = [
             ("Admin Login", self.test_1_admin_login),
             ("Verify Token", self.test_2_verify_token),
-            ("Get Existing Proceso or Create", self.test_19_get_existing_proceso_or_create),
-            ("Create Test Entidad", self.test_11_create_entidad),
-            ("Create Test Vigencia", self.test_12_create_vigencia),
-            ("Create Test Proceso", self.test_13_create_proceso),
-            ("Verify All 24 Formatos Available", self.test_20_verify_all_24_formatos_available),
-            ("Change Proceso Status to Definitivo", self.test_21_change_proceso_status_to_definitivo),
-            ("PDF Generation - Formato 15 (After Status Change)", self.test_22_pdf_generation_formato_15_after_status_change),
-            ("PDF Generation - Formato 21 (After Status Change)", self.test_23_pdf_generation_formato_21_after_status_change)
+            ("Download Template - Personas Naturales", self.test_24_download_plantilla_personas_naturales),
+            ("Download Template - Personas Jurídicas", self.test_25_download_plantilla_personas_juridicas),
+            ("Download Template - Entidades", self.test_26_download_plantilla_entidades),
+            ("Import Personas Naturales from Excel", self.test_27_import_personas_naturales),
+            ("Import Personas Jurídicas from Excel", self.test_28_import_personas_juridicas),
+            ("Import Entidades from Excel", self.test_29_import_entidades)
         ]
         
         results = {}
