@@ -31,3 +31,4 @@ fonttools[woff]
 pydyf
 Pyphen
 tinyhtml5
+webencodings
