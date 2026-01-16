@@ -1649,6 +1649,7 @@ const EntidadesModule = ({ api }) => {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       <Card>
