@@ -255,7 +255,7 @@ test_plan:
   test_all: false
   test_priority: "high_first"
   backend_testing_complete: true
-  notes: "Backend testing completed successfully. Sistema de procesos verification complete - all 24 formatos available, status change to definitivo working, PDF generation functional. All backend APIs working correctly."
+  notes: "Backend testing completed successfully. Excel import functionality verification complete - all template downloads working, valid Excel files generated, bulk import from Excel working correctly for personas-naturales, personas-juridicas, and entidades. All backend APIs working correctly including import endpoints."
 
 agent_communication:
   - agent: "main"
