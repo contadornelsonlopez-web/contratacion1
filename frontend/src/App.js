@@ -1931,23 +1931,13 @@ const ProcesosModule = ({ api }) => {
   };
 
   const estadoColors = {
-    borrador: "bg-gray-500",
-    publicado: "bg-blue-500",
-    en_evaluacion: "bg-yellow-500",
-    adjudicado: "bg-purple-500",
-    en_ejecucion: "bg-orange-500",
-    finalizado: "bg-green-500",
-    liquidado: "bg-emerald-700",
+    borrador: "bg-yellow-500",
+    definitivo: "bg-green-600",
   };
 
   const estadoLabels = {
     borrador: "Borrador",
-    publicado: "Publicado",
-    en_evaluacion: "En Evaluación",
-    adjudicado: "Adjudicado",
-    en_ejecucion: "En Ejecución",
-    finalizado: "Finalizado",
-    liquidado: "Liquidado",
+    definitivo: "Definitivo",
   };
 
   const filteredProcesos = procesos.filter(
