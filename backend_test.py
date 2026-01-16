@@ -1141,7 +1141,7 @@ class BackendTester:
         self.log(f"\nOverall: {passed}/{total} tests passed")
         
         if passed == total:
-            self.log("🎉 All tests passed! Sistema de procesos is working correctly.")
+            self.log("🎉 All tests passed! Excel import functionality is working correctly.")
         else:
             self.log(f"⚠️  {total - passed} test(s) failed. Please check the issues above.")
         
