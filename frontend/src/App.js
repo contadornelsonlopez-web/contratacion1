@@ -1272,6 +1272,8 @@ const EntidadesModule = ({ api }) => {
   const [entidades, setEntidades] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [editingEntidad, setEditingEntidad] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState({
@@ -1380,6 +1382,49 @@ const EntidadesModule = ({ api }) => {
     });
   };
 
+  const handleImportExcel = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setImporting(true);
+    const formDataUpload = new FormData();
+    formDataUpload.append('file', file);
+    
+    try {
+      const response = await api.post('/import/entidades', formDataUpload, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success(`Importación exitosa: ${response.data.imported} registros importados, ${response.data.skipped} omitidos`);
+      if (response.data.errors?.length > 0) {
+        toast.warning(`Errores: ${response.data.errors.join(', ')}`);
+      }
+      fetchEntidades();
+      setImportDialogOpen(false);
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Error al importar archivo");
+    } finally {
+      setImporting(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDownloadPlantilla = async () => {
+    try {
+      const response = await api.get('/import/plantilla/entidades', {
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'plantilla_entidades.xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (error) {
+      toast.error("Error al descargar plantilla");
+    }
+  };
+
   const filteredEntidades = entidades.filter(
     (e) =>
       e.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1393,12 +1438,63 @@ const EntidadesModule = ({ api }) => {
           <h1 className="text-3xl font-bold text-slate-800">Entidades</h1>
           <p className="text-slate-600">Gestión de instituciones educativas</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
-          <DialogTrigger asChild>
-            <Button data-testid="add-entidad-btn">
-              <Plus className="w-4 h-4 mr-2" /> Nueva Entidad
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          {/* Botón Importar Excel */}
+          <Dialog open={importDialogOpen} onOpenChange={setImportDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="border-green-500 text-green-600 hover:bg-green-50">
+                <Upload className="w-4 h-4 mr-2" /> Importar Excel
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Importar Entidades desde Excel</DialogTitle>
+                <DialogDescription>
+                  Suba un archivo Excel con los datos de las entidades a importar.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <p className="text-sm font-medium text-blue-800 mb-2">Columnas requeridas:</p>
+                  <ul className="text-sm text-blue-700 list-disc list-inside">
+                    <li><strong>nit</strong> - NIT de la entidad (obligatorio)</li>
+                    <li><strong>nombre</strong> - Nombre de la entidad (obligatorio)</li>
+                    <li><strong>municipio</strong> - Municipio (obligatorio)</li>
+                    <li>direccion, telefono, correo (opcionales)</li>
+                    <li>rector_nombre, rector_cedula (opcionales)</li>
+                  </ul>
+                </div>
+                <Button variant="outline" onClick={handleDownloadPlantilla} className="w-full">
+                  <Download className="w-4 h-4 mr-2" /> Descargar Plantilla de Ejemplo
+                </Button>
+                <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls"
+                    onChange={handleImportExcel}
+                    className="hidden"
+                    id="import-entidades"
+                    disabled={importing}
+                  />
+                  <label htmlFor="import-entidades" className="cursor-pointer">
+                    <Upload className="w-12 h-12 mx-auto text-slate-400 mb-2" />
+                    <p className="text-sm text-slate-600">
+                      {importing ? "Importando..." : "Haga clic para seleccionar archivo Excel"}
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">Formatos: .xlsx, .xls</p>
+                  </label>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+          
+          {/* Botón Nueva Entidad */}
+          <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-entidad-btn">
+                <Plus className="w-4 h-4 mr-2" /> Nueva Entidad
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingEntidad ? "Editar Entidad" : "Nueva Entidad"}</DialogTitle>
