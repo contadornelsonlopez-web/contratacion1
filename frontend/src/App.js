@@ -1884,8 +1884,44 @@ const ProcesosModule = ({ api }) => {
   });
   const [buscandoProveedor, setBuscandoProveedor] = useState(false);
   const [evaluacionDialogOpen, setEvaluacionDialogOpen] = useState(false);
+  const [buscarProveedorDialogOpen, setBuscarProveedorDialogOpen] = useState(false);
+  const [busquedaProveedorTerm, setBusquedaProveedorTerm] = useState("");
   const [editingProceso, setEditingProceso] = useState(null);
   const [modoCotizacion, setModoCotizacion] = useState("digitar"); // "digitar" o "imagen"
+
+  // Combinar proveedores naturales y jurídicos para búsqueda
+  const todosProveedores = [
+    ...proveedoresNaturales.map(p => ({
+      ...p,
+      tipo: 'natural',
+      nombre_completo: `${p.nombres} ${p.apellidos}`,
+      documento_display: p.cedula
+    })),
+    ...proveedoresJuridicos.map(p => ({
+      ...p,
+      tipo: 'juridica', 
+      nombre_completo: p.razon_social,
+      documento_display: p.identificacion
+    }))
+  ];
+
+  const proveedoresFiltrados = todosProveedores.filter(p => 
+    p.nombre_completo.toLowerCase().includes(busquedaProveedorTerm.toLowerCase()) ||
+    p.documento_display.toLowerCase().includes(busquedaProveedorTerm.toLowerCase())
+  );
+
+  const handleSelectProveedor = (proveedor) => {
+    setNewOferta({
+      ...newOferta,
+      documento: proveedor.documento_display,
+      proveedor_nombre: proveedor.nombre_completo,
+      proveedor_id: proveedor.id,
+      proveedor_tipo: proveedor.tipo,
+    });
+    setBuscarProveedorDialogOpen(false);
+    setBusquedaProveedorTerm("");
+    toast.success(`Proveedor seleccionado: ${proveedor.nombre_completo}`);
+  };
 
   useEffect(() => {
     if (api && typeof api.get === 'function') {
