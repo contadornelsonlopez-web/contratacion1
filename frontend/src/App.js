@@ -2881,6 +2881,91 @@ const ProcesosModule = ({ api }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Dialog para Buscar Proveedor en Base de Datos */}
+      <Dialog open={buscarProveedorDialogOpen} onOpenChange={setBuscarProveedorDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle>Buscar Proveedor</DialogTitle>
+            <DialogDescription>
+              Busque por nombre, razón social, cédula o NIT
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Escriba para buscar..."
+                value={busquedaProveedorTerm}
+                onChange={(e) => setBusquedaProveedorTerm(e.target.value)}
+                className="flex-1"
+                autoFocus
+              />
+              <Button variant="outline" onClick={() => setBusquedaProveedorTerm("")}>
+                Limpiar
+              </Button>
+            </div>
+            
+            <div className="border rounded-lg max-h-[400px] overflow-y-auto">
+              {proveedoresFiltrados.length === 0 ? (
+                <div className="p-8 text-center text-slate-500">
+                  {busquedaProveedorTerm ? "No se encontraron proveedores" : "Escriba para buscar proveedores"}
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Documento</TableHead>
+                      <TableHead>Nombre / Razón Social</TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {proveedoresFiltrados.map((proveedor) => (
+                      <TableRow 
+                        key={proveedor.id} 
+                        className="cursor-pointer hover:bg-slate-100"
+                        onClick={() => handleSelectProveedor(proveedor)}
+                      >
+                        <TableCell>
+                          <Badge variant={proveedor.tipo === 'natural' ? 'outline' : 'secondary'}>
+                            {proveedor.tipo === 'natural' ? 'Natural' : 'Jurídica'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-mono">
+                          {proveedor.tipo === 'natural' 
+                            ? formatCedula(proveedor.documento_display)
+                            : formatNIT(proveedor.documento_display)}
+                        </TableCell>
+                        <TableCell className="font-medium">{proveedor.nombre_completo}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="ghost" onClick={() => handleSelectProveedor(proveedor)}>
+                            Seleccionar
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+            
+            <div className="text-sm text-slate-500">
+              Mostrando {proveedoresFiltrados.length} de {todosProveedores.length} proveedores
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setBuscarProveedorDialogOpen(false);
+              setBusquedaProveedorTerm("");
+            }}>
+              Cerrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
