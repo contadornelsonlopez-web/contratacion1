@@ -2602,6 +2602,7 @@ const ProcesosModule = ({ api }) => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Número</TableHead>
+                  <TableHead>Entidad</TableHead>
                   <TableHead>Vigencia</TableHead>
                   <TableHead>Objeto</TableHead>
                   <TableHead>Valor</TableHead>
@@ -2611,9 +2612,17 @@ const ProcesosModule = ({ api }) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredProcesos.map((proceso) => (
+                {filteredProcesos.map((proceso) => {
+                  const entidadProceso = entidades.find(e => e.id === proceso.entidad_id);
+                  return (
                   <TableRow key={proceso.id}>
                     <TableCell className="font-medium">{proceso.numero_proceso}</TableCell>
+                    <TableCell className="max-w-[200px]">
+                      <div className="truncate font-medium text-blue-700" title={entidadProceso?.nombre || 'Sin entidad'}>
+                        {entidadProceso?.nombre || 'Sin entidad'}
+                      </div>
+                      <div className="text-xs text-slate-500">{entidadProceso?.nit || ''}</div>
+                    </TableCell>
                     <TableCell>{proceso.vigencia}</TableCell>
                     <TableCell className="max-w-xs truncate">{proceso.objeto_contrato}</TableCell>
                     <TableCell>{formatCurrency(proceso.valor_presupuestado)}</TableCell>
@@ -2654,7 +2663,8 @@ const ProcesosModule = ({ api }) => {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           )}
