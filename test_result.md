@@ -167,6 +167,9 @@ backend:
       - working: true
         agent: "testing"
         comment: "✅ PASSED - PDF Generation with Headers and Footers verified. Tested formato 1 (Estudios Previos) - PDF generated successfully (24,084 bytes) with running header containing entity name, format title, and process number. Footer with page numbers (Página X de Y) properly configured. All 7/7 header/footer elements found in HTML template structure."
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - PDF Generation for Multiple Formats Verified. Successfully tested PDF generation for formats 1, 2, 3, and 15 as requested. All PDFs generated correctly with HTTP 200 responses, proper Content-Type (application/pdf), and valid PDF content. Format sizes: Formato 1 (24,058 bytes), Formato 2 (20,516 bytes), Formato 3 (25,353 bytes), Formato 15 (20,295 bytes). Headers and footers with page numbers working correctly for all formats. Fixed missing system library dependencies (libpangoft2-1.0-0, libpangocairo-1.0-0, libgdk-pixbuf2.0-0)."
 
   - task: "Process Editing (PUT /api/procesos/{id})"
     implemented: true
