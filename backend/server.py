@@ -887,26 +887,12 @@ async def get_formatos_proceso(proceso_id: str, token: str = Depends(verify_toke
     if not proceso:
         raise HTTPException(status_code=404, detail="Proceso no encontrado")
     
-    estado = proceso.get('estado', 'borrador')
-    
-    # Determinar disponibilidad de formatos según el estado
+    # Todos los 24 formatos están disponibles para edición/visualización
     formatos_disponibles = []
     for f in FORMATOS_LISTA:
-        disponible = True
-        if f['id'] in [8, 9, 10, 11, 12] and estado in ['borrador', 'publicado']:
-            disponible = False
-        elif f['id'] in [13, 14, 15, 16, 17, 22, 23, 24] and estado not in ['adjudicado', 'en_ejecucion', 'finalizado', 'liquidado']:
-            disponible = False
-        elif f['id'] == 18 and estado not in ['en_ejecucion', 'finalizado', 'liquidado']:
-            disponible = False
-        elif f['id'] in [19, 20] and estado not in ['finalizado', 'liquidado']:
-            disponible = False
-        elif f['id'] == 21 and estado != 'liquidado':
-            disponible = False
-        
         formatos_disponibles.append({
             **f,
-            "disponible": disponible
+            "disponible": True  # Todos los formatos siempre disponibles
         })
     
     return {
