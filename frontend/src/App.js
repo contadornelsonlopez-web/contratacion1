@@ -2740,10 +2740,21 @@ const ProcesosModule = ({ api }) => {
                         variant="outline" 
                         onClick={() => buscarProveedor(newOferta.documento)}
                         disabled={buscandoProveedor}
+                        title="Buscar por documento"
                       >
                         <Search className="w-4 h-4" />
                       </Button>
+                      <Button 
+                        type="button" 
+                        variant="outline"
+                        className="bg-blue-50 border-blue-300 hover:bg-blue-100"
+                        onClick={() => setBuscarProveedorDialogOpen(true)}
+                        title="Buscar proveedor en la base de datos"
+                      >
+                        <Users className="w-4 h-4" />
+                      </Button>
                     </div>
+                    <p className="text-xs text-slate-500">Use el ícono de personas para buscar sin documento</p>
                   </div>
                   <div className="space-y-2">
                     <Label>Nombre del Proveedor</Label>
