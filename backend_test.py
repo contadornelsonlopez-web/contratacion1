@@ -768,6 +768,327 @@ class BackendTester:
         """Test Case 23: PDF Generation for Formato 21 After Status Change"""
         return self.test_pdf_generation_for_format(21, "Acta de Liquidación (after status change)")
 
+    def test_24_download_plantilla_personas_naturales(self) -> bool:
+        """Test Case 24: Download Excel Template for Personas Naturales"""
+        self.log("=== Test 24: Download Excel Template - Personas Naturales ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/plantilla/personas-naturales"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            response = self.session.get(url, headers=headers)
+            self.log(f"GET /import/plantilla/personas-naturales -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Template download failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Check Content-Type
+            content_type = response.headers.get('content-type', '')
+            expected_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            if expected_type not in content_type:
+                self.log(f"❌ Invalid Content-Type. Expected: {expected_type}, Got: {content_type}", "ERROR")
+                return False
+            
+            # Check if content is not empty
+            if len(response.content) == 0:
+                self.log("❌ Template content is empty", "ERROR")
+                return False
+            
+            # Save template for testing import
+            try:
+                with open('/tmp/plantilla_personas_naturales.xlsx', 'wb') as f:
+                    f.write(response.content)
+                self.log("📄 Template saved to /tmp/plantilla_personas_naturales.xlsx")
+            except Exception as e:
+                self.log(f"⚠️  Could not save template: {str(e)}", "WARNING")
+            
+            self.log(f"✅ Personas Naturales template downloaded successfully. Size: {len(response.content)} bytes")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Template download request failed: {str(e)}", "ERROR")
+            return False
+
+    def test_25_download_plantilla_personas_juridicas(self) -> bool:
+        """Test Case 25: Download Excel Template for Personas Jurídicas"""
+        self.log("=== Test 25: Download Excel Template - Personas Jurídicas ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/plantilla/personas-juridicas"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            response = self.session.get(url, headers=headers)
+            self.log(f"GET /import/plantilla/personas-juridicas -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Template download failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Check Content-Type
+            content_type = response.headers.get('content-type', '')
+            expected_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            if expected_type not in content_type:
+                self.log(f"❌ Invalid Content-Type. Expected: {expected_type}, Got: {content_type}", "ERROR")
+                return False
+            
+            # Check if content is not empty
+            if len(response.content) == 0:
+                self.log("❌ Template content is empty", "ERROR")
+                return False
+            
+            # Save template for testing import
+            try:
+                with open('/tmp/plantilla_personas_juridicas.xlsx', 'wb') as f:
+                    f.write(response.content)
+                self.log("📄 Template saved to /tmp/plantilla_personas_juridicas.xlsx")
+            except Exception as e:
+                self.log(f"⚠️  Could not save template: {str(e)}", "WARNING")
+            
+            self.log(f"✅ Personas Jurídicas template downloaded successfully. Size: {len(response.content)} bytes")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Template download request failed: {str(e)}", "ERROR")
+            return False
+
+    def test_26_download_plantilla_entidades(self) -> bool:
+        """Test Case 26: Download Excel Template for Entidades"""
+        self.log("=== Test 26: Download Excel Template - Entidades ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/plantilla/entidades"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            response = self.session.get(url, headers=headers)
+            self.log(f"GET /import/plantilla/entidades -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Template download failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Check Content-Type
+            content_type = response.headers.get('content-type', '')
+            expected_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            if expected_type not in content_type:
+                self.log(f"❌ Invalid Content-Type. Expected: {expected_type}, Got: {content_type}", "ERROR")
+                return False
+            
+            # Check if content is not empty
+            if len(response.content) == 0:
+                self.log("❌ Template content is empty", "ERROR")
+                return False
+            
+            # Save template for testing import
+            try:
+                with open('/tmp/plantilla_entidades.xlsx', 'wb') as f:
+                    f.write(response.content)
+                self.log("📄 Template saved to /tmp/plantilla_entidades.xlsx")
+            except Exception as e:
+                self.log(f"⚠️  Could not save template: {str(e)}", "WARNING")
+            
+            self.log(f"✅ Entidades template downloaded successfully. Size: {len(response.content)} bytes")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Template download request failed: {str(e)}", "ERROR")
+            return False
+
+    def test_27_import_personas_naturales(self) -> bool:
+        """Test Case 27: Import Personas Naturales from Excel"""
+        self.log("=== Test 27: Import Personas Naturales from Excel ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # Check if template file exists
+        import os
+        template_path = '/tmp/plantilla_personas_naturales.xlsx'
+        if not os.path.exists(template_path):
+            self.log("❌ Template file not found. Download template first.", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/personas-naturales"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            with open(template_path, 'rb') as f:
+                files = {'file': ('plantilla_personas_naturales.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+            
+            self.log(f"POST /import/personas-naturales -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Import failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Parse response
+            try:
+                result = response.json()
+            except:
+                self.log("❌ Could not parse JSON response", "ERROR")
+                return False
+            
+            # Check import results
+            imported = result.get('imported', 0)
+            skipped = result.get('skipped', 0)
+            errors = result.get('errors', [])
+            
+            self.log(f"Import results: {imported} imported, {skipped} skipped")
+            if errors:
+                self.log(f"Errors: {errors}", "WARNING")
+            
+            # Verify at least some records were processed
+            if imported == 0 and skipped == 0:
+                self.log("❌ No records were processed", "ERROR")
+                return False
+            
+            self.log(f"✅ Personas Naturales import completed successfully")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Import request failed: {str(e)}", "ERROR")
+            return False
+
+    def test_28_import_personas_juridicas(self) -> bool:
+        """Test Case 28: Import Personas Jurídicas from Excel"""
+        self.log("=== Test 28: Import Personas Jurídicas from Excel ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # Check if template file exists
+        import os
+        template_path = '/tmp/plantilla_personas_juridicas.xlsx'
+        if not os.path.exists(template_path):
+            self.log("❌ Template file not found. Download template first.", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/personas-juridicas"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            with open(template_path, 'rb') as f:
+                files = {'file': ('plantilla_personas_juridicas.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+            
+            self.log(f"POST /import/personas-juridicas -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Import failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Parse response
+            try:
+                result = response.json()
+            except:
+                self.log("❌ Could not parse JSON response", "ERROR")
+                return False
+            
+            # Check import results
+            imported = result.get('imported', 0)
+            skipped = result.get('skipped', 0)
+            errors = result.get('errors', [])
+            
+            self.log(f"Import results: {imported} imported, {skipped} skipped")
+            if errors:
+                self.log(f"Errors: {errors}", "WARNING")
+            
+            # Verify at least some records were processed
+            if imported == 0 and skipped == 0:
+                self.log("❌ No records were processed", "ERROR")
+                return False
+            
+            self.log(f"✅ Personas Jurídicas import completed successfully")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Import request failed: {str(e)}", "ERROR")
+            return False
+
+    def test_29_import_entidades(self) -> bool:
+        """Test Case 29: Import Entidades from Excel"""
+        self.log("=== Test 29: Import Entidades from Excel ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # Check if template file exists
+        import os
+        template_path = '/tmp/plantilla_entidades.xlsx'
+        if not os.path.exists(template_path):
+            self.log("❌ Template file not found. Download template first.", "ERROR")
+            return False
+        
+        url = f"{BACKEND_URL}/import/entidades"
+        headers = {'Authorization': f"Bearer {self.admin_token}"}
+        
+        try:
+            with open(template_path, 'rb') as f:
+                files = {'file': ('plantilla_entidades.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+            
+            self.log(f"POST /import/entidades -> {response.status_code}")
+            
+            if response.status_code != 200:
+                self.log(f"❌ Import failed with status {response.status_code}", "ERROR")
+                if response.text:
+                    self.log(f"Response: {response.text}", "ERROR")
+                return False
+            
+            # Parse response
+            try:
+                result = response.json()
+            except:
+                self.log("❌ Could not parse JSON response", "ERROR")
+                return False
+            
+            # Check import results
+            imported = result.get('imported', 0)
+            skipped = result.get('skipped', 0)
+            errors = result.get('errors', [])
+            
+            self.log(f"Import results: {imported} imported, {skipped} skipped")
+            if errors:
+                self.log(f"Errors: {errors}", "WARNING")
+            
+            # Verify at least some records were processed
+            if imported == 0 and skipped == 0:
+                self.log("❌ No records were processed", "ERROR")
+                return False
+            
+            self.log(f"✅ Entidades import completed successfully")
+            return True
+            
+        except Exception as e:
+            self.log(f"❌ Import request failed: {str(e)}", "ERROR")
+            return False
+
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
         self.log("🚀 Starting Backend API Tests - Sistema de Procesos Verification")
