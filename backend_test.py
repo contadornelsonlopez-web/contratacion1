@@ -1090,6 +1090,346 @@ class BackendTester:
             self.log(f"❌ Import request failed: {str(e)}", "ERROR")
             return False
 
+    def test_30_create_test_providers(self) -> bool:
+        """Test Case 30: Create Test Providers for Offers"""
+        self.log("=== Test 30: Create Test Providers for Offers ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # Create 3 test providers (2 natural, 1 juridica)
+        providers_data = [
+            {
+                "type": "natural",
+                "endpoint": "/personas-naturales",
+                "data": {
+                    "nombres": "Carlos Eduardo",
+                    "apellidos": "Martínez López",
+                    "cedula": "1234567890",
+                    "direccion": "Calle 50 #25-30",
+                    "telefono": "3001234567",
+                    "correo": "carlos.martinez@email.com"
+                }
+            },
+            {
+                "type": "natural", 
+                "endpoint": "/personas-naturales",
+                "data": {
+                    "nombres": "María Elena",
+                    "apellidos": "García Rodríguez",
+                    "cedula": "0987654321",
+                    "direccion": "Carrera 15 #40-20",
+                    "telefono": "3109876543",
+                    "correo": "maria.garcia@email.com"
+                }
+            },
+            {
+                "type": "juridica",
+                "endpoint": "/personas-juridicas", 
+                "data": {
+                    "razon_social": "Suministros Educativos S.A.S",
+                    "identificacion": "900123456-1",
+                    "direccion": "Av. Principal #100-50",
+                    "telefono": "6011234567",
+                    "correo": "ventas@suministros.com",
+                    "representante_legal_nombre": "Pedro Antonio Gómez",
+                    "representante_legal_cedula": "11223344"
+                }
+            }
+        ]
+        
+        self.test_providers = []
+        
+        for i, provider in enumerate(providers_data):
+            try:
+                # Check if provider already exists
+                if provider["type"] == "natural":
+                    existing = self.make_request("GET", "/personas-naturales", token=self.admin_token)
+                    if "error" not in existing and isinstance(existing, list):
+                        for p in existing:
+                            if p.get("cedula") == provider["data"]["cedula"]:
+                                self.test_providers.append({
+                                    "id": p["id"],
+                                    "tipo": "natural",
+                                    "documento": p["cedula"],
+                                    "nombre": f"{p['nombres']} {p['apellidos']}"
+                                })
+                                self.log(f"✅ Using existing natural provider: {p['nombres']} {p['apellidos']}")
+                                continue
+                else:
+                    existing = self.make_request("GET", "/personas-juridicas", token=self.admin_token)
+                    if "error" not in existing and isinstance(existing, list):
+                        for p in existing:
+                            if p.get("identificacion") == provider["data"]["identificacion"]:
+                                self.test_providers.append({
+                                    "id": p["id"],
+                                    "tipo": "juridica",
+                                    "documento": p["identificacion"],
+                                    "nombre": p["razon_social"]
+                                })
+                                self.log(f"✅ Using existing juridica provider: {p['razon_social']}")
+                                continue
+                
+                # Create new provider if not exists
+                result = self.make_request("POST", provider["endpoint"], provider["data"], token=self.admin_token)
+                
+                if "error" in result:
+                    # If already exists, try to find it
+                    if "ya existe" in str(result.get("response", "")):
+                        self.log(f"Provider {i+1} already exists, continuing...")
+                        continue
+                    else:
+                        self.log(f"❌ Failed to create provider {i+1}: {result}", "ERROR")
+                        return False
+                
+                # Store provider info for offers
+                if provider["type"] == "natural":
+                    self.test_providers.append({
+                        "id": result["id"],
+                        "tipo": "natural",
+                        "documento": result["cedula"],
+                        "nombre": f"{result['nombres']} {result['apellidos']}"
+                    })
+                else:
+                    self.test_providers.append({
+                        "id": result["id"],
+                        "tipo": "juridica", 
+                        "documento": result["identificacion"],
+                        "nombre": result["razon_social"]
+                    })
+                
+                self.log(f"✅ Provider {i+1} created successfully")
+                
+            except Exception as e:
+                self.log(f"❌ Error creating provider {i+1}: {str(e)}", "ERROR")
+                return False
+        
+        if len(self.test_providers) < 3:
+            self.log(f"❌ Only {len(self.test_providers)} providers available, need at least 3", "ERROR")
+            return False
+        
+        self.log(f"✅ {len(self.test_providers)} test providers ready for offers")
+        return True
+
+    def test_31_get_first_existing_proceso(self) -> bool:
+        """Test Case 31: Get First Existing Proceso"""
+        self.log("=== Test 31: Get First Existing Proceso ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # Get existing procesos
+        result = self.make_request("GET", "/procesos", token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to get procesos", "ERROR")
+            return False
+        
+        if not isinstance(result, list) or len(result) == 0:
+            self.log("❌ No existing procesos found", "ERROR")
+            return False
+        
+        # Use the first proceso
+        self.proceso_id = result[0]["id"]
+        proceso_info = result[0]
+        
+        self.log(f"✅ Using existing proceso:")
+        self.log(f"   ID: {self.proceso_id}")
+        self.log(f"   Número: {proceso_info.get('numero_proceso', 'N/A')}")
+        self.log(f"   Objeto: {proceso_info.get('objeto_contrato', 'N/A')}")
+        self.log(f"   Estado: {proceso_info.get('estado', 'N/A')}")
+        
+        # Check current offers
+        current_offers = proceso_info.get('ofertas', [])
+        self.log(f"   Ofertas actuales: {len(current_offers)}")
+        
+        return True
+
+    def test_32_add_multiple_offers_to_proceso(self) -> bool:
+        """Test Case 32: Add 3 Different Offers to Proceso"""
+        self.log("=== Test 32: Add 3 Different Offers to Proceso ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id') or not hasattr(self, 'test_providers'):
+            self.log("❌ Missing admin token, proceso ID, or test providers", "ERROR")
+            return False
+        
+        if len(self.test_providers) < 3:
+            self.log(f"❌ Need at least 3 providers, only have {len(self.test_providers)}", "ERROR")
+            return False
+        
+        # Create 3 different offers
+        ofertas = []
+        valores_ofertados = [4500000, 4800000, 5200000]  # Different bid amounts
+        calificaciones = [85, 92, 78]  # Different scores
+        observaciones = [
+            "Oferta competitiva con buena calidad",
+            "Excelente propuesta técnica y económica", 
+            "Propuesta básica que cumple requisitos"
+        ]
+        
+        for i in range(3):
+            provider = self.test_providers[i]
+            oferta = {
+                "proveedor_id": provider["id"],
+                "proveedor_tipo": provider["tipo"],
+                "proveedor_documento": provider["documento"],
+                "proveedor_nombre": provider["nombre"],
+                "valor_ofertado": valores_ofertados[i],
+                "calificacion": calificaciones[i],
+                "cumple_requisitos": True,
+                "observaciones": observaciones[i]
+            }
+            ofertas.append(oferta)
+            
+            self.log(f"Oferta {i+1}:")
+            self.log(f"   Proveedor: {provider['nombre']} ({provider['tipo']})")
+            self.log(f"   Documento: {provider['documento']}")
+            self.log(f"   Valor: ${valores_ofertados[i]:,}")
+            self.log(f"   Calificación: {calificaciones[i]}%")
+        
+        # Send PUT request with offers array
+        update_data = {
+            "ofertas": ofertas
+        }
+        
+        result = self.make_request("PUT", f"/procesos/{self.proceso_id}", update_data, token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to add offers to proceso", "ERROR")
+            return False
+        
+        # Verify offers were added
+        updated_offers = result.get('ofertas', [])
+        if len(updated_offers) != 3:
+            self.log(f"❌ Expected 3 offers, got {len(updated_offers)}", "ERROR")
+            return False
+        
+        # Verify offer details
+        for i, oferta in enumerate(updated_offers):
+            expected = ofertas[i]
+            if oferta.get('proveedor_id') != expected['proveedor_id']:
+                self.log(f"❌ Offer {i+1} proveedor_id mismatch", "ERROR")
+                return False
+            if oferta.get('valor_ofertado') != expected['valor_ofertado']:
+                self.log(f"❌ Offer {i+1} valor_ofertado mismatch", "ERROR")
+                return False
+            if oferta.get('calificacion') != expected['calificacion']:
+                self.log(f"❌ Offer {i+1} calificacion mismatch", "ERROR")
+                return False
+        
+        self.log("✅ All 3 offers added successfully to proceso")
+        return True
+
+    def test_33_verify_offers_persisted(self) -> bool:
+        """Test Case 33: Verify Offers Were Saved Correctly"""
+        self.log("=== Test 33: Verify Offers Were Saved Correctly ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id'):
+            self.log("❌ Missing admin token or proceso ID", "ERROR")
+            return False
+        
+        # Get the proceso again to verify persistence
+        result = self.make_request("GET", f"/procesos/{self.proceso_id}", token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to get proceso for verification", "ERROR")
+            return False
+        
+        # Check offers
+        ofertas = result.get('ofertas', [])
+        
+        if len(ofertas) != 3:
+            self.log(f"❌ Expected 3 offers, found {len(ofertas)}", "ERROR")
+            return False
+        
+        # Verify each offer has required fields
+        required_fields = ['proveedor_id', 'proveedor_tipo', 'proveedor_documento', 
+                          'proveedor_nombre', 'valor_ofertado', 'calificacion', 
+                          'cumple_requisitos', 'observaciones']
+        
+        for i, oferta in enumerate(ofertas):
+            self.log(f"Verificando oferta {i+1}:")
+            self.log(f"   Proveedor: {oferta.get('proveedor_nombre')} ({oferta.get('proveedor_tipo')})")
+            self.log(f"   Documento: {oferta.get('proveedor_documento')}")
+            self.log(f"   Valor: ${oferta.get('valor_ofertado', 0):,}")
+            self.log(f"   Calificación: {oferta.get('calificacion')}%")
+            self.log(f"   Cumple requisitos: {oferta.get('cumple_requisitos')}")
+            
+            # Check all required fields are present
+            missing_fields = []
+            for field in required_fields:
+                if field not in oferta:
+                    missing_fields.append(field)
+            
+            if missing_fields:
+                self.log(f"❌ Offer {i+1} missing fields: {missing_fields}", "ERROR")
+                return False
+        
+        # Verify offers have different values (to ensure they're distinct)
+        valores = [oferta.get('valor_ofertado') for oferta in ofertas]
+        if len(set(valores)) != 3:
+            self.log("❌ Offers should have different valores_ofertados", "ERROR")
+            return False
+        
+        self.log("✅ All 3 offers verified successfully - correctly saved and persisted")
+        return True
+
+    def run_multiple_offers_tests(self) -> Dict[str, bool]:
+        """Run tests specifically for multiple offers functionality"""
+        self.log("🚀 Starting Multiple Offers Functionality Tests")
+        self.log(f"Backend URL: {BACKEND_URL}")
+        self.log("Testing specific requirements:")
+        self.log("  1. Login como admin (gerencia@afinsas / 98564132)")
+        self.log("  2. Obtener el primer proceso existente")
+        self.log("  3. Agregar 3 ofertas diferentes al proceso usando PUT /api/procesos/{id}")
+        self.log("  4. Verificar que las 3 ofertas se guardaron correctamente")
+        self.log("  5. Obtener el proceso nuevamente y verificar que tiene 3 ofertas")
+        self.log("")
+        
+        tests = [
+            ("Admin Login", self.test_1_admin_login),
+            ("Create Test Providers", self.test_30_create_test_providers),
+            ("Get First Existing Proceso", self.test_31_get_first_existing_proceso),
+            ("Add 3 Different Offers to Proceso", self.test_32_add_multiple_offers_to_proceso),
+            ("Verify Offers Were Saved Correctly", self.test_33_verify_offers_persisted)
+        ]
+        
+        results = {}
+        passed = 0
+        total = len(tests)
+        
+        for test_name, test_func in tests:
+            try:
+                result = test_func()
+                results[test_name] = result
+                if result:
+                    passed += 1
+                print()  # Add spacing between tests
+            except Exception as e:
+                self.log(f"❌ Test '{test_name}' crashed: {str(e)}", "ERROR")
+                results[test_name] = False
+                print()
+        
+        # Summary
+        self.log("=" * 50)
+        self.log("🏁 MULTIPLE OFFERS TEST SUMMARY")
+        self.log("=" * 50)
+        
+        for test_name, result in results.items():
+            status = "✅ PASS" if result else "❌ FAIL"
+            self.log(f"{status} - {test_name}")
+        
+        self.log(f"\nOverall: {passed}/{total} tests passed")
+        
+        if passed == total:
+            self.log("🎉 All multiple offers tests passed! Functionality is working correctly.")
+        else:
+            self.log(f"⚠️  {total - passed} test(s) failed. Please check the issues above.")
+        
+        return results
+
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
         self.log("🚀 Starting Backend API Tests - Excel Import Functionality Verification")
