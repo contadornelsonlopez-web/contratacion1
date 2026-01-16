@@ -865,6 +865,7 @@ const PersonasNaturalesSection = ({ api }) => {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
