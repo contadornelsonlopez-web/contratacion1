@@ -641,6 +641,288 @@ async def delete_entidad(entidad_id: str, token: str = Depends(verify_token)):
         raise HTTPException(status_code=404, detail="Entidad no encontrada")
     return {"message": "Entidad eliminada exitosamente"}
 
+# ==================== IMPORTACIÓN MASIVA DESDE EXCEL ====================
+
+@api_router.post("/import/personas-naturales")
+async def import_personas_naturales(file: UploadFile = File(...), token: str = Depends(verify_token)):
+    """
+    Importa personas naturales desde un archivo Excel.
+    Columnas requeridas: cedula, nombres, apellidos, direccion, telefono, correo
+    """
+    import pandas as pd
+    
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="El archivo debe ser Excel (.xlsx o .xls)")
+    
+    try:
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        
+        # Normalizar nombres de columnas (lowercase y sin espacios)
+        df.columns = df.columns.str.lower().str.strip().str.replace(' ', '_')
+        
+        required_columns = ['cedula', 'nombres', 'apellidos']
+        missing = [col for col in required_columns if col not in df.columns]
+        if missing:
+            raise HTTPException(status_code=400, detail=f"Columnas faltantes: {', '.join(missing)}")
+        
+        imported = 0
+        skipped = 0
+        errors = []
+        
+        for idx, row in df.iterrows():
+            try:
+                cedula = str(row['cedula']).strip()
+                if not cedula or cedula == 'nan':
+                    skipped += 1
+                    continue
+                
+                # Verificar si ya existe
+                existing = await db.personas_naturales.find_one({"cedula": cedula})
+                if existing:
+                    skipped += 1
+                    continue
+                
+                doc = {
+                    "id": str(uuid.uuid4()),
+                    "tipo": "natural",
+                    "cedula": cedula,
+                    "nombres": str(row.get('nombres', '')).strip(),
+                    "apellidos": str(row.get('apellidos', '')).strip(),
+                    "direccion": str(row.get('direccion', '')).strip() if pd.notna(row.get('direccion')) else '',
+                    "telefono": str(row.get('telefono', '')).strip() if pd.notna(row.get('telefono')) else '',
+                    "correo": str(row.get('correo', '')).strip() if pd.notna(row.get('correo')) else '',
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+                
+                await db.personas_naturales.insert_one(doc)
+                imported += 1
+                
+            except Exception as e:
+                errors.append(f"Fila {idx + 2}: {str(e)}")
+        
+        return {
+            "message": f"Importación completada",
+            "imported": imported,
+            "skipped": skipped,
+            "errors": errors[:10]  # Mostrar solo los primeros 10 errores
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error procesando archivo: {str(e)}")
+
+@api_router.post("/import/personas-juridicas")
+async def import_personas_juridicas(file: UploadFile = File(...), token: str = Depends(verify_token)):
+    """
+    Importa personas jurídicas desde un archivo Excel.
+    Columnas requeridas: identificacion (NIT), razon_social, representante_legal_nombre, representante_legal_cedula
+    Columnas opcionales: direccion, telefono, correo
+    """
+    import pandas as pd
+    
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="El archivo debe ser Excel (.xlsx o .xls)")
+    
+    try:
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        
+        # Normalizar nombres de columnas
+        df.columns = df.columns.str.lower().str.strip().str.replace(' ', '_')
+        
+        # Mapear nombres alternativos de columnas
+        column_mapping = {
+            'nit': 'identificacion',
+            'nombre': 'razon_social',
+            'empresa': 'razon_social',
+            'rep_legal': 'representante_legal_nombre',
+            'cedula_rep': 'representante_legal_cedula'
+        }
+        df.rename(columns=column_mapping, inplace=True)
+        
+        required_columns = ['identificacion', 'razon_social']
+        missing = [col for col in required_columns if col not in df.columns]
+        if missing:
+            raise HTTPException(status_code=400, detail=f"Columnas faltantes: {', '.join(missing)}. Use 'nit' o 'identificacion' para el NIT.")
+        
+        imported = 0
+        skipped = 0
+        errors = []
+        
+        for idx, row in df.iterrows():
+            try:
+                identificacion = str(row['identificacion']).strip()
+                if not identificacion or identificacion == 'nan':
+                    skipped += 1
+                    continue
+                
+                # Verificar si ya existe
+                existing = await db.personas_juridicas.find_one({"identificacion": identificacion})
+                if existing:
+                    skipped += 1
+                    continue
+                
+                doc = {
+                    "id": str(uuid.uuid4()),
+                    "tipo": "juridica",
+                    "identificacion": identificacion,
+                    "razon_social": str(row.get('razon_social', '')).strip(),
+                    "representante_legal_nombre": str(row.get('representante_legal_nombre', '')).strip() if pd.notna(row.get('representante_legal_nombre')) else '',
+                    "representante_legal_cedula": str(row.get('representante_legal_cedula', '')).strip() if pd.notna(row.get('representante_legal_cedula')) else '',
+                    "direccion": str(row.get('direccion', '')).strip() if pd.notna(row.get('direccion')) else '',
+                    "telefono": str(row.get('telefono', '')).strip() if pd.notna(row.get('telefono')) else '',
+                    "correo": str(row.get('correo', '')).strip() if pd.notna(row.get('correo')) else '',
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+                
+                await db.personas_juridicas.insert_one(doc)
+                imported += 1
+                
+            except Exception as e:
+                errors.append(f"Fila {idx + 2}: {str(e)}")
+        
+        return {
+            "message": f"Importación completada",
+            "imported": imported,
+            "skipped": skipped,
+            "errors": errors[:10]
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error procesando archivo: {str(e)}")
+
+@api_router.post("/import/entidades")
+async def import_entidades(file: UploadFile = File(...), token: str = Depends(verify_token)):
+    """
+    Importa entidades desde un archivo Excel.
+    Columnas requeridas: nit, nombre, municipio, rector_nombre, rector_cedula
+    Columnas opcionales: direccion, telefono, correo
+    """
+    import pandas as pd
+    
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="El archivo debe ser Excel (.xlsx o .xls)")
+    
+    try:
+        contents = await file.read()
+        df = pd.read_excel(io.BytesIO(contents))
+        
+        # Normalizar nombres de columnas
+        df.columns = df.columns.str.lower().str.strip().str.replace(' ', '_')
+        
+        required_columns = ['nit', 'nombre', 'municipio']
+        missing = [col for col in required_columns if col not in df.columns]
+        if missing:
+            raise HTTPException(status_code=400, detail=f"Columnas faltantes: {', '.join(missing)}")
+        
+        imported = 0
+        skipped = 0
+        errors = []
+        
+        for idx, row in df.iterrows():
+            try:
+                nit = str(row['nit']).strip()
+                if not nit or nit == 'nan':
+                    skipped += 1
+                    continue
+                
+                # Verificar si ya existe
+                existing = await db.entidades.find_one({"nit": nit})
+                if existing:
+                    skipped += 1
+                    continue
+                
+                doc = {
+                    "id": str(uuid.uuid4()),
+                    "nit": nit,
+                    "nombre": str(row.get('nombre', '')).strip(),
+                    "municipio": str(row.get('municipio', '')).strip(),
+                    "direccion": str(row.get('direccion', '')).strip() if pd.notna(row.get('direccion')) else '',
+                    "telefono": str(row.get('telefono', '')).strip() if pd.notna(row.get('telefono')) else '',
+                    "correo": str(row.get('correo', '')).strip() if pd.notna(row.get('correo')) else '',
+                    "rector_nombre": str(row.get('rector_nombre', '')).strip() if pd.notna(row.get('rector_nombre')) else '',
+                    "rector_cedula": str(row.get('rector_cedula', '')).strip() if pd.notna(row.get('rector_cedula')) else '',
+                    "logo_entidad": None,
+                    "logo_firma_rector": None,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+                
+                await db.entidades.insert_one(doc)
+                imported += 1
+                
+            except Exception as e:
+                errors.append(f"Fila {idx + 2}: {str(e)}")
+        
+        return {
+            "message": f"Importación completada",
+            "imported": imported,
+            "skipped": skipped,
+            "errors": errors[:10]
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error procesando archivo: {str(e)}")
+
+@api_router.get("/import/plantilla/{tipo}")
+async def download_plantilla(tipo: str, token: str = Depends(verify_token)):
+    """
+    Descarga una plantilla Excel de ejemplo para importación.
+    Tipos: personas-naturales, personas-juridicas, entidades
+    """
+    import pandas as pd
+    
+    if tipo == "personas-naturales":
+        data = {
+            "cedula": ["1234567890", "0987654321"],
+            "nombres": ["Juan Carlos", "María Elena"],
+            "apellidos": ["Pérez García", "López Rodríguez"],
+            "direccion": ["Calle 100 #15-20", "Carrera 50 #30-40"],
+            "telefono": ["3001234567", "3109876543"],
+            "correo": ["juan@email.com", "maria@email.com"]
+        }
+        filename = "plantilla_personas_naturales.xlsx"
+    elif tipo == "personas-juridicas":
+        data = {
+            "identificacion": ["900123456-1", "800987654-2"],
+            "razon_social": ["Empresa ABC S.A.S", "Comercializadora XYZ Ltda"],
+            "representante_legal_nombre": ["Pedro Gómez", "Ana Torres"],
+            "representante_legal_cedula": ["12345678", "87654321"],
+            "direccion": ["Av. Principal #10-20", "Calle 5 #25-30"],
+            "telefono": ["6011234567", "6029876543"],
+            "correo": ["contacto@abc.com", "info@xyz.com"]
+        }
+        filename = "plantilla_personas_juridicas.xlsx"
+    elif tipo == "entidades":
+        data = {
+            "nit": ["900111222-3", "800333444-5"],
+            "nombre": ["Institución Educativa San José", "Colegio María Auxiliadora"],
+            "municipio": ["Bogotá", "Medellín"],
+            "direccion": ["Calle 10 #5-30", "Carrera 20 #15-40"],
+            "telefono": ["6011111111", "6042222222"],
+            "correo": ["ie.sanjose@edu.co", "col.maria@edu.co"],
+            "rector_nombre": ["Carlos Martínez", "Laura Sánchez"],
+            "rector_cedula": ["11111111", "22222222"]
+        }
+        filename = "plantilla_entidades.xlsx"
+    else:
+        raise HTTPException(status_code=400, detail="Tipo no válido. Use: personas-naturales, personas-juridicas, entidades")
+    
+    df = pd.DataFrame(data)
+    
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Datos')
+    output.seek(0)
+    
+    return Response(
+        content=output.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
+
 # ==================== DASHBOARD STATS ====================
 
 @api_router.get("/dashboard/stats")
