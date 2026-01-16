@@ -201,6 +201,21 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Sistema de Procesos Verification Complete. All 10 test cases passed: 1) Admin login successful (gerencia@afinsas/98564132) ✅ 2) All 24 formatos are available (disponible: true) ✅ 3) Process status can be changed to 'definitivo' ✅ 4) PDF generation working correctly for formats 15 and 21 after status change ✅ All specific requirements verified successfully."
 
+  - task: "Excel Import Functionality for Providers and Entities"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented Excel import functionality for personas-naturales, personas-juridicas, and entidades with template download and bulk import capabilities"
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Excel Import Functionality Verification Complete. All 8 test cases passed: 1) Admin login successful (gerencia@afinsas/98564132) ✅ 2) Template download for personas-naturales (5,142 bytes, valid Excel format) ✅ 3) Template download for personas-juridicas (5,207 bytes, valid Excel format) ✅ 4) Template download for entidades (5,224 bytes, valid Excel format) ✅ 5) Import personas-naturales from Excel (2 records skipped - already existed) ✅ 6) Import personas-juridicas from Excel (2 records imported successfully) ✅ 7) Import entidades from Excel (2 records imported successfully) ✅ All API endpoints working correctly: GET /api/import/plantilla/{tipo}, POST /api/import/personas-naturales, POST /api/import/personas-juridicas, POST /api/import/entidades. Content-Type validation working properly for Excel files. Data persistence verified in database."
+
 frontend:
   - task: "User Management Module (Admin)"
     implemented: true
