@@ -514,7 +514,7 @@ const VigenciasModule = ({ api }) => {
             <div className="text-center py-8">Cargando...</div>
           ) : vigencias.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
-              No hay vigencias registradas. Haga clic en "Inicializar 2020-2050" para crear todas las vigencias.
+              No hay vigencias registradas. Haga clic en &quot;Inicializar 2020-2050&quot; para crear todas las vigencias.
             </div>
           ) : (
             <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
