@@ -1491,7 +1491,13 @@ class BackendTester:
 def main():
     """Main test runner"""
     tester = BackendTester()
-    results = tester.run_all_tests()
+    
+    # Check if we should run multiple offers tests specifically
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "multiple-offers":
+        results = tester.run_multiple_offers_tests()
+    else:
+        results = tester.run_all_tests()
     
     # Exit with error code if any tests failed
     if not all(results.values()):
