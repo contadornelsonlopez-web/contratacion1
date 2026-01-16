@@ -504,7 +504,7 @@ const VigenciasModule = ({ api }) => {
                 </DialogFooter>
               </form>
             </DialogContent>
-          </Dialog>
+        </Dialog>
         </div>
       </div>
 
