@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Sistema de Contratación Pública - Implementación de sistema de usuarios con roles (admin/usuario)"
+user_problem_statement: "Sistema de Contratación Pública - Verificación de funcionalidad de importación masiva desde Excel para Proveedores y Entidades"
 
 backend:
   - task: "User Authentication System"
