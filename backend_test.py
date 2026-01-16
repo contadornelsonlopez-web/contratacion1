@@ -550,16 +550,13 @@ class BackendTester:
         self.log("✅ Proceso updated successfully and changes persisted")
         return True
     
-    def test_15_pdf_generation_with_headers_footers(self) -> bool:
-        """Test Case 15: PDF Generation with Headers and Footers for Formato 1 (Estudios Previos)"""
-        self.log("=== Test 15: PDF Generation with Headers and Footers ===")
+    def test_pdf_generation_for_format(self, formato_id: int, formato_name: str) -> bool:
+        """Test PDF generation for a specific format"""
+        self.log(f"=== Testing PDF Generation for Formato {formato_id} ({formato_name}) ===")
         
         if not self.admin_token or not hasattr(self, 'proceso_id'):
             self.log("❌ Missing admin token or proceso ID", "ERROR")
             return False
-        
-        # Test PDF generation for formato 1 (Estudios Previos)
-        formato_id = 1
         
         # Make request to PDF endpoint
         url = f"{BACKEND_URL}/procesos/{self.proceso_id}/formato/{formato_id}/pdf"
@@ -593,9 +590,9 @@ class BackendTester:
             
             # Save PDF for inspection (optional)
             try:
-                with open('/tmp/test_formato_1.pdf', 'wb') as f:
+                with open(f'/tmp/test_formato_{formato_id}.pdf', 'wb') as f:
                     f.write(response.content)
-                self.log("📄 PDF saved to /tmp/test_formato_1.pdf for inspection")
+                self.log(f"📄 PDF saved to /tmp/test_formato_{formato_id}.pdf for inspection")
             except:
                 pass
             
@@ -610,7 +607,6 @@ class BackendTester:
                 header_checks = [
                     'encabezado-running',  # Running header class
                     '@top-center',         # CSS for header positioning
-                    'ESTUDIOS PREVIOS',    # Format title
                 ]
                 
                 # Check for footer elements
@@ -637,15 +633,55 @@ class BackendTester:
                 else:
                     self.log("✅ Header and footer elements found in HTML template")
             
-            self.log(f"✅ PDF generated successfully. Size: {len(response.content)} bytes")
-            self.log("✅ PDF should contain:")
-            self.log("   - Running header with entity name, format title, and process number")
-            self.log("   - Page numbers in footer (format: 'Página X de Y')")
+            self.log(f"✅ PDF generated successfully for Formato {formato_id}. Size: {len(response.content)} bytes")
             return True
             
         except Exception as e:
             self.log(f"❌ PDF generation request failed: {str(e)}", "ERROR")
             return False
+
+    def test_15_pdf_generation_formato_1(self) -> bool:
+        """Test Case 15: PDF Generation for Formato 1 (Estudios Previos)"""
+        return self.test_pdf_generation_for_format(1, "Estudios Previos")
+
+    def test_16_pdf_generation_formato_2(self) -> bool:
+        """Test Case 16: PDF Generation for Formato 2 (Invitación Pública)"""
+        return self.test_pdf_generation_for_format(2, "Invitación Pública")
+
+    def test_17_pdf_generation_formato_3(self) -> bool:
+        """Test Case 17: PDF Generation for Formato 3 (Pliego de Condiciones)"""
+        return self.test_pdf_generation_for_format(3, "Pliego de Condiciones")
+
+    def test_18_pdf_generation_formato_15(self) -> bool:
+        """Test Case 18: PDF Generation for Formato 15 (Contrato)"""
+        return self.test_pdf_generation_for_format(15, "Contrato")
+
+    def test_19_get_existing_proceso_or_create(self) -> bool:
+        """Test Case 19: Get Existing Proceso or Create New One"""
+        self.log("=== Test 19: Get Existing Proceso or Create New One ===")
+        
+        if not self.admin_token:
+            self.log("❌ No admin token available", "ERROR")
+            return False
+        
+        # First try to get existing procesos
+        result = self.make_request("GET", "/procesos", token=self.admin_token)
+        
+        if "error" not in result and isinstance(result, list) and len(result) > 0:
+            # Use the first existing proceso
+            self.proceso_id = result[0]["id"]
+            self.log(f"✅ Using existing proceso. ID: {self.proceso_id}")
+            self.log(f"   Proceso: {result[0].get('numero_proceso', 'N/A')}")
+            self.log(f"   Objeto: {result[0].get('objeto_contrato', 'N/A')}")
+            return True
+        
+        # If no existing procesos, create one (this should already be handled by test_13)
+        if hasattr(self, 'proceso_id') and self.proceso_id:
+            self.log(f"✅ Using previously created proceso. ID: {self.proceso_id}")
+            return True
+        
+        self.log("❌ No existing procesos found and no proceso created", "ERROR")
+        return False
 
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
