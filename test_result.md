@@ -186,6 +186,21 @@ backend:
         agent: "testing"
         comment: "✅ PASSED - Process editing working correctly. Can update proceso fields (objeto_contrato, valor_presupuestado, plazo_dias, items) for processes in 'borrador' status. Changes persist properly and are reflected in subsequent GET requests."
 
+  - task: "Sistema de Procesos - Verificación de Cambios"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Verificación de cambios en el sistema de procesos: todos los 24 formatos disponibles, cambio de estado a definitivo, y generación de PDFs"
+      - working: true
+        agent: "testing"
+        comment: "✅ PASSED - Sistema de Procesos Verification Complete. All 10 test cases passed: 1) Admin login successful (gerencia@afinsas/98564132) ✅ 2) All 24 formatos are available (disponible: true) ✅ 3) Process status can be changed to 'definitivo' ✅ 4) PDF generation working correctly for formats 15 and 21 after status change ✅ All specific requirements verified successfully."
+
 frontend:
   - task: "User Management Module (Admin)"
     implemented: true
