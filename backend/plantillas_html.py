@@ -4,6 +4,27 @@
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
+def formato_cedula(cedula: str) -> str:
+    """Formatea cédula con puntos de miles"""
+    if not cedula:
+        return ""
+    cedula_limpia = ''.join(filter(str.isdigit, str(cedula)))
+    if len(cedula_limpia) == 0:
+        return cedula
+    # Formatear con puntos
+    resultado = ""
+    for i, digito in enumerate(reversed(cedula_limpia)):
+        if i > 0 and i % 3 == 0:
+            resultado = "." + resultado
+        resultado = digito + resultado
+    return resultado
+
+def formato_nit(nit: str) -> str:
+    """Formatea NIT (mantiene el guión si existe)"""
+    if not nit:
+        return ""
+    return str(nit)
+
 def formato_fecha(fecha_str: str) -> str:
     """Convierte fecha ISO a formato legible en español"""
     try:
