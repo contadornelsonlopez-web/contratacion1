@@ -32,3 +32,5 @@ pydyf
 Pyphen
 tinyhtml5
 webencodings
+openpyxl
+pandas
