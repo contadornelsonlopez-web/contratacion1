@@ -770,14 +770,13 @@ class BackendTester:
 
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
-        self.log("🚀 Starting Backend API Tests - PDF Generation with Headers and Page Numbers")
+        self.log("🚀 Starting Backend API Tests - Sistema de Procesos Verification")
         self.log(f"Backend URL: {BACKEND_URL}")
-        self.log("Testing PDF generation for formats 1, 2, 3, and 15 with:")
-        self.log("  - HTTP 200 response code")
-        self.log("  - Content-Type: application/pdf")
-        self.log("  - Valid PDF content with magic bytes")
-        self.log("  - Running headers with entity name, format title, and process number")
-        self.log("  - Page numbers in footer (format: 'Página X de Y')")
+        self.log("Testing specific requirements:")
+        self.log("  1. Login como admin (gerencia@afinsas / 98564132)")
+        self.log("  2. Obtener un proceso existente y verificar que TODOS los 24 formatos están disponibles")
+        self.log("  3. Verificar que se puede cambiar el estado del proceso a 'definitivo'")
+        self.log("  4. Verificar que los formatos siguen generando PDF correctamente")
         self.log("")
         
         tests = [
@@ -787,10 +786,10 @@ class BackendTester:
             ("Create Test Entidad", self.test_11_create_entidad),
             ("Create Test Vigencia", self.test_12_create_vigencia),
             ("Create Test Proceso", self.test_13_create_proceso),
-            ("PDF Generation - Formato 1 (Estudios Previos)", self.test_15_pdf_generation_formato_1),
-            ("PDF Generation - Formato 2 (Invitación Pública)", self.test_16_pdf_generation_formato_2),
-            ("PDF Generation - Formato 3 (Pliego de Condiciones)", self.test_17_pdf_generation_formato_3),
-            ("PDF Generation - Formato 15 (Contrato)", self.test_18_pdf_generation_formato_15)
+            ("Verify All 24 Formatos Available", self.test_20_verify_all_24_formatos_available),
+            ("Change Proceso Status to Definitivo", self.test_21_change_proceso_status_to_definitivo),
+            ("PDF Generation - Formato 15 (After Status Change)", self.test_22_pdf_generation_formato_15_after_status_change),
+            ("PDF Generation - Formato 21 (After Status Change)", self.test_23_pdf_generation_formato_21_after_status_change)
         ]
         
         results = {}
@@ -821,7 +820,7 @@ class BackendTester:
         self.log(f"\nOverall: {passed}/{total} tests passed")
         
         if passed == total:
-            self.log("🎉 All tests passed! PDF generation system is working correctly.")
+            self.log("🎉 All tests passed! Sistema de procesos is working correctly.")
         else:
             self.log(f"⚠️  {total - passed} test(s) failed. Please check the issues above.")
         
