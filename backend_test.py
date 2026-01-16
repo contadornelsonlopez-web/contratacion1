@@ -928,12 +928,13 @@ class BackendTester:
             return False
         
         url = f"{BACKEND_URL}/import/personas-naturales"
-        headers = {'Authorization': f"Bearer {self.admin_token}"}
         
         try:
             with open(template_path, 'rb') as f:
                 files = {'file': ('plantilla_personas_naturales.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
-                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+                headers = {'Authorization': f"Bearer {self.admin_token}"}
+                # Remove Content-Type header to let requests set it automatically for multipart
+                response = requests.post(url, files=files, headers=headers)
             
             self.log(f"POST /import/personas-naturales -> {response.status_code}")
             
@@ -987,12 +988,12 @@ class BackendTester:
             return False
         
         url = f"{BACKEND_URL}/import/personas-juridicas"
-        headers = {'Authorization': f"Bearer {self.admin_token}"}
         
         try:
             with open(template_path, 'rb') as f:
                 files = {'file': ('plantilla_personas_juridicas.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
-                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+                headers = {'Authorization': f"Bearer {self.admin_token}"}
+                response = requests.post(url, files=files, headers=headers)
             
             self.log(f"POST /import/personas-juridicas -> {response.status_code}")
             
@@ -1046,12 +1047,12 @@ class BackendTester:
             return False
         
         url = f"{BACKEND_URL}/import/entidades"
-        headers = {'Authorization': f"Bearer {self.admin_token}"}
         
         try:
             with open(template_path, 'rb') as f:
                 files = {'file': ('plantilla_entidades.xlsx', f, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
-                response = self.session.post(url, files=files, headers={'Authorization': f"Bearer {self.admin_token}"})
+                headers = {'Authorization': f"Bearer {self.admin_token}"}
+                response = requests.post(url, files=files, headers=headers)
             
             self.log(f"POST /import/entidades -> {response.status_code}")
             
