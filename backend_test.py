@@ -683,6 +683,91 @@ class BackendTester:
         self.log("❌ No existing procesos found and no proceso created", "ERROR")
         return False
 
+    def test_20_verify_all_24_formatos_available(self) -> bool:
+        """Test Case 20: Verify All 24 Formatos Are Available"""
+        self.log("=== Test 20: Verify All 24 Formatos Are Available ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id'):
+            self.log("❌ Missing admin token or proceso ID", "ERROR")
+            return False
+        
+        result = self.make_request("GET", f"/procesos/{self.proceso_id}/formatos", token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to get formatos for proceso", "ERROR")
+            return False
+        
+        if "formatos" not in result:
+            self.log("❌ Response missing formatos field", "ERROR")
+            return False
+        
+        formatos = result["formatos"]
+        
+        if not isinstance(formatos, list):
+            self.log("❌ Formatos is not a list", "ERROR")
+            return False
+        
+        if len(formatos) != 24:
+            self.log(f"❌ Expected 24 formatos, got {len(formatos)}", "ERROR")
+            return False
+        
+        # Check that all formatos have disponible: true
+        unavailable_formatos = []
+        for formato in formatos:
+            if not formato.get("disponible", False):
+                unavailable_formatos.append(formato.get("id", "unknown"))
+        
+        if unavailable_formatos:
+            self.log(f"❌ Found {len(unavailable_formatos)} unavailable formatos: {unavailable_formatos}", "ERROR")
+            return False
+        
+        self.log("✅ All 24 formatos are available (disponible: true)")
+        return True
+
+    def test_21_change_proceso_status_to_definitivo(self) -> bool:
+        """Test Case 21: Change Proceso Status to 'definitivo'"""
+        self.log("=== Test 21: Change Proceso Status to 'definitivo' ===")
+        
+        if not self.admin_token or not hasattr(self, 'proceso_id'):
+            self.log("❌ Missing admin token or proceso ID", "ERROR")
+            return False
+        
+        # First get current proceso status
+        get_result = self.make_request("GET", f"/procesos/{self.proceso_id}", token=self.admin_token)
+        if "error" in get_result:
+            self.log("❌ Failed to get current proceso status", "ERROR")
+            return False
+        
+        current_status = get_result.get("estado", "unknown")
+        self.log(f"Current proceso status: {current_status}")
+        
+        # Update status to definitivo
+        update_data = {
+            "estado": "definitivo"
+        }
+        
+        result = self.make_request("PUT", f"/procesos/{self.proceso_id}", update_data, token=self.admin_token)
+        
+        if "error" in result:
+            self.log("❌ Failed to update proceso status", "ERROR")
+            return False
+        
+        # Verify the status was updated
+        if result.get("estado") != "definitivo":
+            self.log(f"❌ Status not updated correctly. Expected 'definitivo', got '{result.get('estado')}'", "ERROR")
+            return False
+        
+        self.log("✅ Proceso status successfully changed to 'definitivo'")
+        return True
+
+    def test_22_pdf_generation_formato_15_after_status_change(self) -> bool:
+        """Test Case 22: PDF Generation for Formato 15 After Status Change"""
+        return self.test_pdf_generation_for_format(15, "Contrato (after status change)")
+
+    def test_23_pdf_generation_formato_21_after_status_change(self) -> bool:
+        """Test Case 23: PDF Generation for Formato 21 After Status Change"""
+        return self.test_pdf_generation_for_format(21, "Acta de Liquidación (after status change)")
+
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
         self.log("🚀 Starting Backend API Tests - PDF Generation with Headers and Page Numbers")
