@@ -1098,118 +1098,104 @@ class BackendTester:
             self.log("❌ No admin token available", "ERROR")
             return False
         
-        # Create 3 test providers (2 natural, 1 juridica)
-        providers_data = [
-            {
-                "type": "natural",
-                "endpoint": "/personas-naturales",
-                "data": {
-                    "nombres": "Carlos Eduardo",
-                    "apellidos": "Martínez López",
-                    "cedula": "1234567890",
-                    "direccion": "Calle 50 #25-30",
-                    "telefono": "3001234567",
-                    "correo": "carlos.martinez@email.com"
-                }
-            },
-            {
-                "type": "natural", 
-                "endpoint": "/personas-naturales",
-                "data": {
-                    "nombres": "María Elena",
-                    "apellidos": "García Rodríguez",
-                    "cedula": "0987654321",
-                    "direccion": "Carrera 15 #40-20",
-                    "telefono": "3109876543",
-                    "correo": "maria.garcia@email.com"
-                }
-            },
-            {
-                "type": "juridica",
-                "endpoint": "/personas-juridicas", 
-                "data": {
-                    "razon_social": "Suministros Educativos S.A.S",
-                    "identificacion": "900123456-1",
-                    "direccion": "Av. Principal #100-50",
-                    "telefono": "6011234567",
-                    "correo": "ventas@suministros.com",
-                    "representante_legal_nombre": "Pedro Antonio Gómez",
-                    "representante_legal_cedula": "11223344"
-                }
-            }
-        ]
-        
         self.test_providers = []
         
-        for i, provider in enumerate(providers_data):
-            try:
-                # Check if provider already exists
-                if provider["type"] == "natural":
-                    existing = self.make_request("GET", "/personas-naturales", token=self.admin_token)
-                    if "error" not in existing and isinstance(existing, list):
-                        for p in existing:
-                            if p.get("cedula") == provider["data"]["cedula"]:
-                                self.test_providers.append({
-                                    "id": p["id"],
-                                    "tipo": "natural",
-                                    "documento": p["cedula"],
-                                    "nombre": f"{p['nombres']} {p['apellidos']}"
-                                })
-                                self.log(f"✅ Using existing natural provider: {p['nombres']} {p['apellidos']}")
-                                continue
-                else:
-                    existing = self.make_request("GET", "/personas-juridicas", token=self.admin_token)
-                    if "error" not in existing and isinstance(existing, list):
-                        for p in existing:
-                            if p.get("identificacion") == provider["data"]["identificacion"]:
-                                self.test_providers.append({
-                                    "id": p["id"],
-                                    "tipo": "juridica",
-                                    "documento": p["identificacion"],
-                                    "nombre": p["razon_social"]
-                                })
-                                self.log(f"✅ Using existing juridica provider: {p['razon_social']}")
-                                continue
+        # First, get existing providers
+        self.log("Getting existing providers...")
+        
+        # Get existing personas naturales
+        naturales_result = self.make_request("GET", "/personas-naturales", token=self.admin_token)
+        if "error" not in naturales_result and isinstance(naturales_result, list):
+            for p in naturales_result[:2]:  # Take first 2 natural persons
+                self.test_providers.append({
+                    "id": p["id"],
+                    "tipo": "natural",
+                    "documento": p["cedula"],
+                    "nombre": f"{p['nombres']} {p['apellidos']}"
+                })
+                self.log(f"✅ Using existing natural provider: {p['nombres']} {p['apellidos']}")
+        
+        # Get existing personas juridicas
+        juridicas_result = self.make_request("GET", "/personas-juridicas", token=self.admin_token)
+        if "error" not in juridicas_result and isinstance(juridicas_result, list):
+            for p in juridicas_result[:1]:  # Take first 1 juridical person
+                self.test_providers.append({
+                    "id": p["id"],
+                    "tipo": "juridica",
+                    "documento": p["identificacion"],
+                    "nombre": p["razon_social"]
+                })
+                self.log(f"✅ Using existing juridica provider: {p['razon_social']}")
+        
+        # If we don't have enough providers, create new ones with unique identifiers
+        import time
+        timestamp = str(int(time.time()))[-6:]  # Last 6 digits of timestamp for uniqueness
+        
+        while len(self.test_providers) < 3:
+            provider_num = len(self.test_providers) + 1
+            
+            if provider_num <= 2:  # Create natural persons
+                provider_data = {
+                    "nombres": f"Proveedor Natural {provider_num}",
+                    "apellidos": f"Test {timestamp}",
+                    "cedula": f"99{timestamp}{provider_num:02d}",  # Unique cedula
+                    "direccion": f"Calle Test {provider_num} #{timestamp}",
+                    "telefono": f"300{timestamp}{provider_num}",
+                    "correo": f"proveedor{provider_num}.{timestamp}@test.com"
+                }
                 
-                # Create new provider if not exists
-                result = self.make_request("POST", provider["endpoint"], provider["data"], token=self.admin_token)
+                result = self.make_request("POST", "/personas-naturales", provider_data, token=self.admin_token)
                 
-                if "error" in result:
-                    # If already exists, try to find it
-                    if "ya existe" in str(result.get("response", "")):
-                        self.log(f"Provider {i+1} already exists, continuing...")
-                        continue
-                    else:
-                        self.log(f"❌ Failed to create provider {i+1}: {result}", "ERROR")
-                        return False
-                
-                # Store provider info for offers
-                if provider["type"] == "natural":
+                if "error" not in result:
                     self.test_providers.append({
                         "id": result["id"],
                         "tipo": "natural",
                         "documento": result["cedula"],
                         "nombre": f"{result['nombres']} {result['apellidos']}"
                     })
+                    self.log(f"✅ Created natural provider: {result['nombres']} {result['apellidos']}")
                 else:
+                    self.log(f"⚠️  Could not create natural provider {provider_num}: {result}", "WARNING")
+            
+            else:  # Create juridical person
+                provider_data = {
+                    "razon_social": f"Empresa Test {timestamp} S.A.S",
+                    "identificacion": f"900{timestamp}-{provider_num}",
+                    "direccion": f"Av. Test {provider_num} #{timestamp}",
+                    "telefono": f"601{timestamp}{provider_num}",
+                    "correo": f"empresa{provider_num}.{timestamp}@test.com",
+                    "representante_legal_nombre": f"Representante {provider_num}",
+                    "representante_legal_cedula": f"88{timestamp}{provider_num}"
+                }
+                
+                result = self.make_request("POST", "/personas-juridicas", provider_data, token=self.admin_token)
+                
+                if "error" not in result:
                     self.test_providers.append({
                         "id": result["id"],
-                        "tipo": "juridica", 
+                        "tipo": "juridica",
                         "documento": result["identificacion"],
                         "nombre": result["razon_social"]
                     })
-                
-                self.log(f"✅ Provider {i+1} created successfully")
-                
-            except Exception as e:
-                self.log(f"❌ Error creating provider {i+1}: {str(e)}", "ERROR")
-                return False
+                    self.log(f"✅ Created juridica provider: {result['razon_social']}")
+                else:
+                    self.log(f"⚠️  Could not create juridica provider {provider_num}: {result}", "WARNING")
+            
+            # Safety break to avoid infinite loop
+            if provider_num > 10:
+                break
         
         if len(self.test_providers) < 3:
             self.log(f"❌ Only {len(self.test_providers)} providers available, need at least 3", "ERROR")
             return False
         
-        self.log(f"✅ {len(self.test_providers)} test providers ready for offers")
+        # Use only the first 3 providers
+        self.test_providers = self.test_providers[:3]
+        
+        self.log(f"✅ {len(self.test_providers)} test providers ready for offers:")
+        for i, provider in enumerate(self.test_providers):
+            self.log(f"   {i+1}. {provider['nombre']} ({provider['tipo']}) - {provider['documento']}")
+        
         return True
 
     def test_31_get_first_existing_proceso(self) -> bool:
