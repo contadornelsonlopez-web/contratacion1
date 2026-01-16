@@ -1218,6 +1218,7 @@ const PersonasJuridicasSection = ({ api }) => {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </CardHeader>
       <CardContent>
