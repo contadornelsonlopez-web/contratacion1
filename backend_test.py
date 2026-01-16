@@ -685,20 +685,27 @@ class BackendTester:
 
     def run_all_tests(self) -> Dict[str, bool]:
         """Run all test cases"""
-        self.log("🚀 Starting Backend API Tests - PDF Generation with Headers and Footers")
+        self.log("🚀 Starting Backend API Tests - PDF Generation with Headers and Page Numbers")
         self.log(f"Backend URL: {BACKEND_URL}")
-        self.log("Testing PDF generation for formato 1 (Estudios Previos) with:")
-        self.log("  - Running header on every page (entity name, format title, process number)")
+        self.log("Testing PDF generation for formats 1, 2, 3, and 15 with:")
+        self.log("  - HTTP 200 response code")
+        self.log("  - Content-Type: application/pdf")
+        self.log("  - Valid PDF content with magic bytes")
+        self.log("  - Running headers with entity name, format title, and process number")
         self.log("  - Page numbers in footer (format: 'Página X de Y')")
         self.log("")
         
         tests = [
             ("Admin Login", self.test_1_admin_login),
             ("Verify Token", self.test_2_verify_token),
+            ("Get Existing Proceso or Create", self.test_19_get_existing_proceso_or_create),
             ("Create Test Entidad", self.test_11_create_entidad),
             ("Create Test Vigencia", self.test_12_create_vigencia),
             ("Create Test Proceso", self.test_13_create_proceso),
-            ("PDF Generation with Headers/Footers", self.test_15_pdf_generation_with_headers_footers)
+            ("PDF Generation - Formato 1 (Estudios Previos)", self.test_15_pdf_generation_formato_1),
+            ("PDF Generation - Formato 2 (Invitación Pública)", self.test_16_pdf_generation_formato_2),
+            ("PDF Generation - Formato 3 (Pliego de Condiciones)", self.test_17_pdf_generation_formato_3),
+            ("PDF Generation - Formato 15 (Contrato)", self.test_18_pdf_generation_formato_15)
         ]
         
         results = {}
@@ -729,7 +736,7 @@ class BackendTester:
         self.log(f"\nOverall: {passed}/{total} tests passed")
         
         if passed == total:
-            self.log("🎉 All tests passed! User management system is working correctly.")
+            self.log("🎉 All tests passed! PDF generation system is working correctly.")
         else:
             self.log(f"⚠️  {total - passed} test(s) failed. Please check the issues above.")
         
